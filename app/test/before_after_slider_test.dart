@@ -33,6 +33,8 @@ void main() {
   testWidgets('starts at the initial position', (tester) async {
     await pump(tester);
     expect(handleX(tester), closeTo(200, 0.5));
+    // A fresh slider: the initial position is only read when it is created.
+    await tester.pumpWidget(const SizedBox());
     await pump(tester, initial: 0.25);
     expect(handleX(tester), closeTo(100, 0.5));
   });

@@ -96,18 +96,23 @@ List<Override> fakeBackendOverrides({
   List<Map<String, dynamic>> reviewRows = const [],
   CmsFetch? cmsFetch,
   AdminItemRows? adminItems,
+  AdminGate? adminGate,
+  Stream<Object?>? authChanges,
+  Stream<List<Map<String, dynamic>>>? unread,
 }) => [
   catalogRepositoryProvider.overrideWithValue(
     CatalogRepository(catalog ?? FakeCatalogSource()),
   ),
   // Tests act as a fully verified admin unless they override this.
   adminGateProvider.overrideWithValue(
-    AdminGate(
-      userId: () => 'admin-1',
-      fetchIsAdmin: () async => true,
-      mfaState: () => MfaState.verified,
-    ),
+    adminGate ??
+        AdminGate(
+          userId: () => 'admin-1',
+          fetchIsAdmin: () async => true,
+          mfaState: () => MfaState.verified,
+        ),
   ),
+  if (authChanges != null) authChangesProvider.overrideWithValue(authChanges),
   dashboardRepositoryProvider.overrideWithValue(
     DashboardRepository(
       countLeadsSince: (_) async => 0,
@@ -116,7 +121,7 @@ List<Override> fakeBackendOverrides({
     ),
   ),
   leadsRepositoryProvider.overrideWithValue(LeadsRepository((_) async => [])),
-  unreadLeadRowsProvider.overrideWithValue(Stream.value(const [])),
+  unreadLeadRowsProvider.overrideWithValue(unread ?? Stream.value(const [])),
   adminReviewsRepositoryProvider.overrideWithValue(
     AdminReviewsRepository((_) async => []),
   ),

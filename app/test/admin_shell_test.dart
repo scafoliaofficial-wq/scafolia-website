@@ -8,7 +8,6 @@ import 'package:goldfish_aquarium/features/admin/admin_login_page.dart';
 import 'package:goldfish_aquarium/features/admin/admin_shell.dart';
 import 'package:goldfish_aquarium/features/admin/leads/leads_page.dart';
 import 'package:goldfish_aquarium/features/admin/theme/theme_admin_page.dart';
-import 'package:goldfish_aquarium/features/admin/leads/leads_repository.dart';
 import 'package:goldfish_aquarium/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,8 +26,7 @@ Future<ProviderContainer> pumpAdmin(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...fakeBackendOverrides(),
-        if (unread != null) unreadLeadRowsProvider.overrideWithValue(unread),
+        ...fakeBackendOverrides(unread: unread),
         adminAuthRepositoryProvider.overrideWithValue(
           AdminAuthRepository(
             signIn: (_, _) async {},

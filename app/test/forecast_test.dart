@@ -161,6 +161,8 @@ void main() {
   testWidgets('empty and error states', (tester) async {
     await pump(tester, () async => []);
     expect(find.text('Nothing to forecast yet.'), findsOneWidget);
+    // A fresh tree: a new ProviderScope would otherwise reuse the old state.
+    await tester.pumpWidget(const SizedBox());
     await pump(tester, () async => throw Exception('x'));
     expect(find.text('Could not load the data.'), findsOneWidget);
   });

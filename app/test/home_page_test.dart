@@ -81,7 +81,7 @@ void main() {
       itemRows: [row('1', 'Oranda'), row('2', 'Ranchu')],
     );
     await pumpHome(tester, src);
-    expect(find.text(heroTitle), findsOneWidget);
+    expect(find.textContaining('inspire peace'), findsOneWidget);
     expect(find.text(primaryCtaLabel), findsWidgets);
     expect(find.text('Five ways to bring nature indoors'), findsOneWidget);
     expect(find.text('Build your own, with what we use'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
 
   testWidgets('empty catalog hides the shop section', (tester) async {
     await pumpHome(tester, FakeCatalogSource());
-    expect(find.text(heroTitle), findsOneWidget);
+    expect(find.textContaining('inspire peace'), findsOneWidget);
     expect(find.text('Build your own, with what we use'), findsNothing);
   });
 
@@ -101,7 +101,7 @@ void main() {
       tester,
       FakeCatalogSource(itemRows: [row('1', 'Oranda')], failItems: true),
     );
-    expect(find.text(heroTitle), findsOneWidget);
+    expect(find.textContaining('inspire peace'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

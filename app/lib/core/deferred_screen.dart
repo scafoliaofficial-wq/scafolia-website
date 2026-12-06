@@ -50,7 +50,9 @@ class _DeferredScreenState extends State<DeferredScreen> {
     if (!widget.library.isLoaded) _future = widget.library.ensureLoaded();
   }
 
-  void _retry() => setState(() => _future = widget.library.ensureLoaded());
+  void _retry() => setState(() {
+    _future = widget.library.ensureLoaded();
+  });
 
   @override
   Widget build(BuildContext context) {

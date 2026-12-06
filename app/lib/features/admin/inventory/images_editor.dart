@@ -134,8 +134,9 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
     final image = list[i];
     final mediaUrl = ref.watch(mediaUrlProvider);
     final enabled = !_busy;
+    // Four 48 px icon buttons plus the card margin need 200 px.
     return SizedBox(
-      width: 168,
+      width: 208,
       child: Card(
         key: Key('photo-${image.id}'),
         clipBehavior: Clip.antiAlias,

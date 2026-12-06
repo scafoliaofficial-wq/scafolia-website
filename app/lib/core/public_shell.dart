@@ -63,12 +63,16 @@ class BrandTitle extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              ExcludeSemantics(
-                child: Text(
-                  SiteInfo.name,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+              Flexible(
+                child: ExcludeSemantics(
+                  child: Text(
+                    SiteInfo.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -548,14 +552,16 @@ class _MenuLink extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                AnimatedSlide(
-                  offset: Offset(active ? 0.03 : 0, 0),
-                  duration: Motion.fast,
-                  child: Text(
-                    label,
-                    style: t.displaySmall?.copyWith(
-                      color: current || active ? gold : Colors.white,
-                      fontSize: 38,
+                Flexible(
+                  child: AnimatedSlide(
+                    offset: Offset(active ? 0.03 : 0, 0),
+                    duration: Motion.fast,
+                    child: Text(
+                      label,
+                      style: t.displaySmall?.copyWith(
+                        color: current || active ? gold : Colors.white,
+                        fontSize: 38,
+                      ),
                     ),
                   ),
                 ),

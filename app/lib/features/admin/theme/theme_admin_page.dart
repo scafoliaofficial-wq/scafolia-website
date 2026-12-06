@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/state_views.dart';
 import '../../theme/build_theme.dart';
 import '../../theme/theme_config.dart';
 import '../../theme/theme_provider.dart';
@@ -164,7 +165,13 @@ class _ThemeAdminPageState extends ConsumerState<ThemeAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    final live = ref.watch(themeConfigProvider).value ?? ThemeConfig.fallback;
+    final liveAsync = ref.watch(themeConfigProvider);
+    // Wait for the real theme: starting from the built-in fallback would
+    // fill the colour fields with the wrong values.
+    if (liveAsync.value == null && liveAsync.isLoading) {
+      return const LoadingView();
+    }
+    final live = liveAsync.value ?? ThemeConfig.fallback;
     final draft = _draft ?? live;
     final theme = Theme.of(context);
     final livePreset = presetFor(live);

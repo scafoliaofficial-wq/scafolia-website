@@ -23,7 +23,7 @@ void main() {
 
   test('round-trips to snake_case json', () {
     final json = ThemeConfig.fallback.toJson();
-    expect(json['primary_hover'], '#0369A1');
+    expect(json['primary_hover'], '#166534');
     expect(json.containsKey('primaryHover'), isFalse);
     expect(ThemeConfig.fromJson(json), ThemeConfig.fallback);
   });

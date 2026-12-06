@@ -129,10 +129,7 @@ void main() {
     final s = State()..user = null;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          ...fakeBackendOverrides(),
-          adminGateProvider.overrideWithValue(s.gate),
-        ],
+        overrides: [...fakeBackendOverrides(adminGate: s.gate)],
         child: const GoldfishApp(),
       ),
     );
@@ -154,9 +151,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...fakeBackendOverrides(),
-          adminGateProvider.overrideWithValue(s.gate),
-          authChangesProvider.overrideWithValue(changes.stream),
+          ...fakeBackendOverrides(
+            adminGate: s.gate,
+            authChanges: changes.stream,
+          ),
         ],
         child: const GoldfishApp(),
       ),
