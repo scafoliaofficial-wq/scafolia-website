@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run of the same branch when a new push arrives.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Flutter app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0 # same version the project was built with
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test --reporter=expanded
+
+      # The release build proves the app compiles for the web. It uses dummy
+      # values: nothing here talks to a real Supabase project.
+      - name: Build web
+        run: >
+          flutter build web --release
+          --dart-define=SUPABASE_URL=https://example.supabase.co
+          --dart-define=SUPABASE_ANON_KEY=ci-placeholder
+          --dart-define=WHATSAPP_NUMBER=10000000000
+
+      - name: Admin code stays out of the main bundle
+        run: |
+          # Fails if admin-only text leaked into the file every shopper downloads.
+          if grep -q "Confirm & Fulfill" build/web/main.dart.js; then
+            echo "Admin code found in main.dart.js; deferred loading is broken"; exit 1
+          fi
+          grep -q "Confirm & Fulfill" build/web/main.dart.js_*.part.js
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: app/build/web
+          retention-days: 7

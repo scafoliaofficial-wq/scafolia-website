@@ -1,0 +1,141 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../review_models.dart';
+import '../reviews_page.dart' show ReviewCard;
+
+/// Swipeable row of review cards with arrows and dots. No auto-advance, so it
+/// never moves under someone who is reading.
+class ReviewCarousel extends StatefulWidget {
+  const ReviewCarousel({
+    super.key,
+    required this.reviews,
+    this.viewportFraction = 0.9,
+  });
+
+  final List<Review> reviews;
+  final double viewportFraction;
+
+  @override
+  State<ReviewCarousel> createState() => _ReviewCarouselState();
+}
+
+class _ReviewCarouselState extends State<ReviewCarousel> {
+  late PageController _controller;
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController(viewportFraction: widget.viewportFraction);
+  }
+
+  @override
+  void didUpdateWidget(ReviewCarousel old) {
+    super.didUpdateWidget(old);
+    if (old.viewportFraction != widget.viewportFraction) {
+      _controller.dispose();
+      _controller = PageController(
+        viewportFraction: widget.viewportFraction,
+        initialPage: _page,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int page) => _controller.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.reviews.length;
+    final scheme = Theme.of(context).colorScheme;
+    // Arrow keys move between reviews while the arrow buttons (or anything
+    // else inside) has focus. The Focus itself is not a tab stop.
+    return Semantics(
+      container: true,
+      label: 'Customer reviews',
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (node, event) {
+          if (event is KeyUpEvent || n < 2) return KeyEventResult.ignored;
+          if (event.logicalKey == LogicalKeyboardKey.arrowLeft && _page > 0) {
+            _go(_page - 1);
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.arrowRight &&
+              _page < n - 1) {
+            _go(_page + 1);
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: _body(context, n, scheme),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, int n, ColorScheme scheme) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 190,
+          child: PageView.builder(
+            key: const Key('review-carousel'),
+            controller: _controller,
+            itemCount: n,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (context, i) => Semantics(
+              container: true,
+              label: 'Review ${i + 1} of $n',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: ReviewCard(widget.reviews[i]),
+              ),
+            ),
+          ),
+        ),
+        if (n > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                tooltip: 'Previous review',
+                icon: const Icon(Icons.chevron_left),
+                onPressed: _page > 0 ? () => _go(_page - 1) : null,
+              ),
+              // The dots only repeat what "Review x of n" already says.
+              for (var i = 0; i < n; i++)
+                ExcludeSemantics(
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == _page
+                          ? scheme.primary
+                          : scheme.outlineVariant,
+                    ),
+                  ),
+                ),
+              IconButton(
+                tooltip: 'Next review',
+                icon: const Icon(Icons.chevron_right),
+                onPressed: _page < n - 1 ? () => _go(_page + 1) : null,
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}

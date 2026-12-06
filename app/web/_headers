@@ -1,0 +1,21 @@
+# Applied by Cloudflare Pages and Netlify (see docs/hosting.md).
+# Cache-Control is deliberately NOT set for the app files: Flutter's files are
+# not renamed per build, and both hosts already send
+# "public, max-age=0, must-revalidate" (check with the server, usually a cheap
+# 304), so visitors always get the current version. Only files that never
+# change under the same name are cached for longer, below.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/favicon.png
+  Cache-Control: public, max-age=86400
+
+/canvaskit/*
+  Cache-Control: public, max-age=86400

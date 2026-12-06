@@ -1,0 +1,5 @@
+# Single-page app: any path that is not a real file (for example /catalog/koi)
+# is answered with index.html so the app can show that page.
+# Real files such as robots.txt, sitemap.xml and main.dart.js are served as they are.
+# Works on Cloudflare Pages and Netlify.
+/*    /index.html   200

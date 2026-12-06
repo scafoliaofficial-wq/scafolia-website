@@ -1,0 +1,25 @@
+/// Every screen of the admin area. Kept out of the deferred admin library so
+/// the router can name a screen without loading any admin code.
+enum AdminScreen {
+  login,
+  mfaChallenge,
+  mfaEnroll,
+  dashboard,
+  inventory,
+  inventoryNew,
+  inventoryCategories,
+  inventoryForecast,
+  inventoryItem,
+  leads,
+  leadDetail,
+  orders,
+  orderNew,
+  orderDetail,
+  reviews,
+  cms,
+  cmsAbout,
+  cmsPortfolio,
+  cmsAmc,
+  cmsTransformations,
+  theme,
+}
