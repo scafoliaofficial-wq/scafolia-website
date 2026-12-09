@@ -54,12 +54,12 @@
   <title>ScaFolia</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Start the hero photo (and the loader emblem) downloading alongside the
-       app bundle. Paths must match SiteInfo.heroWide / heroTall. -->
+  <!-- Start the homepage's first aquarium frame (and the loader emblem)
+       downloading alongside the app bundle. The path must match
+       aquariumFirstFrame in lib/features/home/aquarium_backdrop.dart. -->
   <!-- as="fetch" + crossorigin: Flutter downloads images with fetch(), so
        this preload is reused exactly instead of fetched twice. -->
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="brand/hero-wide.jpg" media="(min-width: 600px)" fetchpriority="high">
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="brand/hero-tall.jpg" media="(max-width: 599.98px)" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/assets/aquarium/ezgif-frame-001.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="brand/emblem.jpg">
 
   <style>

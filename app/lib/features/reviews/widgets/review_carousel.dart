@@ -11,10 +11,18 @@ class ReviewCarousel extends StatefulWidget {
     super.key,
     required this.reviews,
     this.viewportFraction = 0.9,
+    this.height = 190,
+    this.itemBuilder,
   });
 
   final List<Review> reviews;
   final double viewportFraction;
+
+  /// Height of the swipeable row.
+  final double height;
+
+  /// Draws one review; a [ReviewCard] when not given.
+  final Widget Function(BuildContext context, Review review)? itemBuilder;
 
   @override
   State<ReviewCarousel> createState() => _ReviewCarouselState();
@@ -88,7 +96,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 190,
+          height: widget.height,
           child: PageView.builder(
             key: const Key('review-carousel'),
             controller: _controller,
@@ -99,7 +107,9 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
               label: 'Review ${i + 1} of $n',
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: ReviewCard(widget.reviews[i]),
+                child:
+                    widget.itemBuilder?.call(context, widget.reviews[i]) ??
+                    ReviewCard(widget.reviews[i]),
               ),
             ),
           ),

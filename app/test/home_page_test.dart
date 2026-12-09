@@ -90,6 +90,39 @@ void main() {
     expect(src.featuredQueries, [8]); // newest 8 only
   });
 
+  testWidgets('the final Get a Quote opens the contact form', (tester) async {
+    final router = await pumpHome(tester, FakeCatalogSource());
+    // Eyebrows are set in capitals.
+    expect(find.text(finaleEyebrow.toUpperCase()), findsOneWidget);
+    // Set on two lines inside the tank on narrower screens.
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && w.data?.replaceAll('\n', ' ') == finaleTitle,
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text(quoteLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(quoteLabel));
+    await tester.pumpAndSettle();
+    expect(find.text('contact page'), findsOneWidget);
+    final uri = router.routeInformationProvider.value.uri;
+    expect(uri.queryParameters['service'], 'Custom Aquascape Build');
+  });
+
+  testWidgets('desktop width lays out over the aquarium without overflow', (
+    tester,
+  ) async {
+    await pumpHome(
+      tester,
+      FakeCatalogSource(categoryRows: categories, itemRows: [row('1', 'A')]),
+      width: 1440,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('inspire peace'), findsOneWidget);
+    expect(find.text(primaryCtaLabel), findsOneWidget);
+  });
+
   testWidgets('empty catalog hides the shop section', (tester) async {
     await pumpHome(tester, FakeCatalogSource());
     expect(find.textContaining('inspire peace'), findsOneWidget);
@@ -188,7 +221,8 @@ void main() {
       reviewRows: [reviewRow('a', 'Asha'), reviewRow('b', 'Ravi')],
     );
     expect(find.byType(ReviewCarousel), findsOneWidget);
-    expect(find.text('Comment from Asha'), findsOneWidget);
+    // Shown as a quotation, in curly quotes.
+    expect(find.text('“Comment from Asha”'), findsOneWidget);
   });
 
   testWidgets(

@@ -81,6 +81,11 @@ flutter:
         - asset: assets/fonts/CormorantGaramond-600-normal.ttf
           weight: 600
 
+  # Frames of the home page's scroll-driven aquarium (see
+  # lib/features/home/aquarium_backdrop.dart).
+  assets:
+    - assets/aquarium/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
