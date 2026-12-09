@@ -92,7 +92,8 @@ void main() {
 
   testWidgets('the final Get a Quote opens the contact form', (tester) async {
     final router = await pumpHome(tester, FakeCatalogSource());
-    expect(find.text(finaleEyebrow), findsOneWidget);
+    // Eyebrows are set in capitals.
+    expect(find.text(finaleEyebrow.toUpperCase()), findsOneWidget);
     // Set on two lines inside the tank on narrower screens.
     expect(
       find.byWidgetPredicate(
@@ -220,7 +221,8 @@ void main() {
       reviewRows: [reviewRow('a', 'Asha'), reviewRow('b', 'Ravi')],
     );
     expect(find.byType(ReviewCarousel), findsOneWidget);
-    expect(find.text('Comment from Asha'), findsOneWidget);
+    // Shown as a quotation, in curly quotes.
+    expect(find.text('“Comment from Asha”'), findsOneWidget);
   });
 
   testWidgets(
