@@ -18,8 +18,8 @@ abstract final class SiteInfo {
   /// Mark + SCAFOLIA + CRAFTING NATURE (on black): footer.
   static const logoLockup = 'brand/logo-lockup.jpg';
 
-  /// Home hero: crops of the real tank photo (wide for tablet/desktop, tall
-  /// for phones). Preloaded in web/index.html, keep the paths in step.
+  /// Crops of the real tank photo (wide and tall). The homepage no longer
+  /// shows them: it opens on the aquarium frames instead.
   static const heroWide = 'brand/hero-wide.jpg';
   static const heroTall = 'brand/hero-tall.jpg';
 
