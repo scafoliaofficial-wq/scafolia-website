@@ -505,6 +505,10 @@ class _AquariumPlayerState extends State<_AquariumPlayer> {
   }
 
   Future<void> _readManifest() async {
+    // Called from initState, where the widget cannot read MediaQuery yet.
+    // Some bundles (tests) answer at once, and awaiting that would carry on
+    // inside initState, so always yield first.
+    await Future<void>.value();
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final frames = sortedAquariumFrames(manifest.listAssets());
     if (!mounted || frames.isEmpty) return;
