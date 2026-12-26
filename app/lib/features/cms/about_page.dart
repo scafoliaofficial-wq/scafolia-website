@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/media/media_url.dart';
 import '../../core/responsive.dart';
+import '../../core/site_info.dart';
 import '../../shared/app_network_image.dart';
 import '../../shared/state_views.dart';
-import '../cart/url_opener.dart';
+import '../../shared/url_opener.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
+import '../site/page_layout.dart';
 import '../../shared/sample_label.dart';
 
 /// About / Founder page: bio, credentials, milestone counters and press.
@@ -46,22 +48,19 @@ class AboutPage extends ConsumerWidget {
               icon: Icons.info_outline,
             );
     } else {
-      body = SingleChildScrollView(
-        child: ResponsiveContainer(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (f != null) _FounderSection(f),
-                if (m.isNotEmpty) ...[
-                  const SizedBox(height: 32),
-                  _Milestones(m),
-                ],
-                if (p.isNotEmpty) ...[const SizedBox(height: 32), _Press(p)],
-              ],
-            ),
-          ),
+      body = PublicPage(
+        callToAction: true,
+        header: const PageHeader(
+          eyebrow: 'About us',
+          title: 'Nature, design, harmony.',
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (f != null) _FounderSection(f),
+            if (m.isNotEmpty) ...[const SizedBox(height: 64), _Milestones(m)],
+            if (p.isNotEmpty) ...[const SizedBox(height: 64), _Press(p)],
+          ],
         ),
       );
     }
@@ -76,30 +75,42 @@ class _FounderSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final path = founder.photoPath;
-    final photo = path == null || path.isEmpty
-        ? null
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AppNetworkImage(
+    final path = founder.photoPath ?? '';
+    // Until a founder photo is uploaded, one of our own planted tanks.
+    final photo = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: path.isEmpty
+          ? AppNetworkImage(
+              url: siteAssetUrl(SiteInfo.plantsPhoto),
+              aspectRatio: 4 / 5,
+              semanticLabel: 'Red stem plants and moss in a planted aquarium',
+            )
+          : AppNetworkImage(
               url: ref.watch(mediaUrlProvider)(path),
               aspectRatio: 1,
               semanticLabel: founder.name.isEmpty ? 'Founder' : founder.name,
             ),
-          );
+    );
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('About us', style: theme.textTheme.labelLarge),
         if (founder.name.isNotEmpty)
-          Text(founder.name, style: theme.textTheme.headlineMedium),
+          Text(founder.name, style: theme.textTheme.displaySmall),
         if ((founder.headline ?? '').isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(founder.headline!, style: theme.textTheme.titleMedium),
+          Text(
+            founder.headline!,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
         ],
         if ((founder.bio ?? '').isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text(founder.bio!),
+          Text(
+            founder.bio!,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
+          ),
         ],
         if ((founder.credentials ?? '').isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -109,22 +120,17 @@ class _FounderSection extends ConsumerWidget {
         ],
       ],
     );
-    if (photo == null) return text;
     return context.isMobile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: SizedBox(width: 220, child: photo)),
-              const SizedBox(height: 16),
-              text,
-            ],
+            children: [photo, const SizedBox(height: 28), text],
           )
         : Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 280, child: photo),
-              const SizedBox(width: 32),
-              Expanded(child: text),
+              Expanded(flex: 4, child: photo),
+              const SizedBox(width: 56),
+              Expanded(flex: 7, child: text),
             ],
           );
   }

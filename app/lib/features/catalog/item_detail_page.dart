@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/media/media_url.dart';
 import '../../core/responsive.dart';
 import '../../core/seo/page_meta.dart';
+import '../../shared/motion.dart';
 import '../../shared/state_views.dart';
+import '../site/page_layout.dart';
 import 'catalog_models.dart';
+import 'catalog_page.dart' show itemGridDelegate;
 import 'catalog_providers.dart';
 import 'catalog_repository.dart';
-import '../cart/widgets/add_to_cart_button.dart';
 import 'widgets/image_carousel.dart';
+import 'widgets/item_card.dart';
 import 'widgets/price_text.dart';
 import 'widgets/stock_badge.dart';
 import 'widgets/trust_badge_chip.dart';
@@ -76,51 +79,97 @@ class _DetailBody extends ConsumerWidget {
 
     final info = _Info(detail: detail);
 
-    return SingleChildScrollView(
-      child: ResponsiveContainer(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextButton.icon(
-                onPressed: () => context.go('/catalog'),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Catalog'),
-              ),
-              const SizedBox(height: 8),
-              if (context.isMobile)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [gallery, const SizedBox(height: 16), info],
-                )
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 5, child: gallery),
-                    const SizedBox(width: 32),
-                    Expanded(flex: 4, child: info),
-                  ],
-                ),
-            ],
+    return PublicPage(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextButton.icon(
+            onPressed: () => context.go('/catalog'),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Catalog'),
           ),
-        ),
+          const SizedBox(height: 12),
+          if (context.isMobile)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [gallery, const SizedBox(height: 24), info],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 6, child: gallery),
+                SizedBox(width: context.isDesktop ? 56 : 32),
+                Expanded(flex: 5, child: info),
+              ],
+            ),
+          _Related(item: item),
+        ],
       ),
     );
   }
 }
 
-class _Info extends StatefulWidget {
+/// Other items from the same category. Hidden when there are none, or if they
+/// fail to load.
+class _Related extends ConsumerWidget {
+  const _Related({required this.item});
+  final CatalogItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoryId = item.categoryId;
+    if (categoryId == null) return const SizedBox.shrink();
+    final filter = CatalogFilter(categoryId: categoryId);
+    final all = ref.watch(listingProvider(filter)).value ?? const [];
+    final others = all.where((e) => e.item.id != item.id).take(4).toList();
+    if (others.isEmpty) return const SizedBox.shrink();
+    final mediaUrl = ref.watch(mediaUrlProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 88),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeading(
+            eyebrow: 'Keep exploring',
+            title: 'You may also like',
+            trailing: ArrowLink(
+              label: 'See the full catalog',
+              onPressed: () => context.go('/catalog'),
+            ),
+          ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            gridDelegate: itemGridDelegate,
+            itemCount: others.length,
+            itemBuilder: (context, i) {
+              final e = others[i];
+              return ItemCard(
+                item: e.item,
+                variants: e.variants,
+                imageUrl: e.imagePath == null ? null : mediaUrl(e.imagePath!),
+                onTap: () => context.go('/catalog/${e.item.slug}'),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Info extends ConsumerStatefulWidget {
   const _Info({required this.detail});
 
   final ItemDetail detail;
 
   @override
-  State<_Info> createState() => _InfoState();
+  ConsumerState<_Info> createState() => _InfoState();
 }
 
-class _InfoState extends State<_Info> {
+class _InfoState extends ConsumerState<_Info> {
   late String? _selectedId = defaultVariant(widget.detail.variants)?.id;
 
   Variant? get _selected {
@@ -136,7 +185,16 @@ class _InfoState extends State<_Info> {
     final item = detail.item;
     final selected = _selected;
     final textTheme = Theme.of(context).textTheme;
+    // Prices use the sans: the display serif has no rupee sign.
+    final priceStyle = textTheme.titleLarge?.copyWith(
+      fontSize: 26,
+      color: Theme.of(context).colorScheme.primary,
+    );
     final description = item.description?.trim() ?? '';
+    String? category;
+    for (final c in ref.watch(categoriesProvider).value ?? const <Category>[]) {
+      if (c.id == item.categoryId) category = c.name;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,9 +205,9 @@ class _InfoState extends State<_Info> {
         ],
         Text(
           item.name,
-          style: textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          style: context.isMobile
+              ? textTheme.headlineLarge
+              : textTheme.displaySmall,
         ),
         const SizedBox(height: 12),
         if (item.badges.isNotEmpty) ...[
@@ -159,16 +217,10 @@ class _InfoState extends State<_Info> {
         if (selected != null)
           Text(
             variantPriceLabel(item, selected),
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: priceStyle?.copyWith(fontWeight: FontWeight.w700),
           )
         else
-          PriceText(
-            item: item,
-            variants: detail.variants,
-            style: textTheme.headlineSmall,
-          ),
+          PriceText(item: item, variants: detail.variants, style: priceStyle),
         const SizedBox(height: 8),
         StockBadge(status: selected?.stockStatus ?? item.stockStatus),
         if (detail.variants.isNotEmpty) ...[
@@ -179,34 +231,33 @@ class _InfoState extends State<_Info> {
             onSelected: (v) => setState(() => _selectedId = v.id),
           ),
         ],
-        const SizedBox(height: 16),
-        AddToCartButton(
-          item: item,
-          variant: selected,
-          imagePath: detail.primaryImage?.path,
-        ),
         if (description.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text('About this item', style: textTheme.titleMedium),
           const SizedBox(height: 8),
-          Text(description, style: textTheme.bodyLarge),
+          Text(description, style: textTheme.bodyLarge?.copyWith(height: 1.6)),
         ],
         const SizedBox(height: 24),
         Text('Details', style: textTheme.titleMedium),
         const SizedBox(height: 8),
-        SpecsTable(rows: specRows(item)),
+        SpecsTable(rows: specRows(item, category: category)),
       ],
     );
   }
 }
 
 /// Label/value pairs for the details table. Blank values are left out.
-List<(String, String)> specRows(CatalogItem item) {
+/// [category] is the shop's own name for the kind of item ("Aquatic Plants");
+/// without it, the broad type is shown.
+List<(String, String)> specRows(CatalogItem item, {String? category}) {
   final rows = <(String, String)>[
-    (
-      'Type',
-      item.kind == ItemKind.livestock ? 'Live fish' : 'Supplies & equipment',
-    ),
+    if (category != null)
+      ('Category', category)
+    else
+      (
+        'Type',
+        item.kind == ItemKind.livestock ? 'Livestock' : 'Supplies & equipment',
+      ),
     if ((item.packSpec ?? '').trim().isNotEmpty)
       ('Pack size', item.packSpec!.trim()),
     if ((item.sku ?? '').trim().isNotEmpty) ('SKU', item.sku!.trim()),

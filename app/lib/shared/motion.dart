@@ -1,13 +1,9 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 /// Motion tokens shared by the public site, so timing feels like one system.
 abstract final class Motion {
   static const fast = Duration(milliseconds: 180);
   static const medium = Duration(milliseconds: 420);
-  static const reveal = Duration(milliseconds: 750);
-  static const slow = Duration(milliseconds: 1200);
 
   /// Quick start, long gentle settle (similar to CSS cubic-bezier(.22,1,.36,1)).
   static const settle = Cubic(0.22, 1, 0.36, 1);
@@ -24,7 +20,7 @@ bool reduceMotion(BuildContext context) =>
 
 /// Wrap a scrolling page in this. Descendant [InView] widgets are told once
 /// when they first come near the viewport. Checks run at most once per frame,
-/// only while something is still waiting, so a fully revealed page costs
+/// only while something is still waiting, so a fully loaded page costs
 /// nothing on scroll.
 class InViewScope extends StatefulWidget {
   const InViewScope({super.key, required this.child});
@@ -160,158 +156,6 @@ class _InViewState extends State<InView> {
   Widget build(BuildContext context) => widget.builder(context, _visible);
 }
 
-// ---------------------------------------------------------------------------
-// Entrance effects
-// ---------------------------------------------------------------------------
-
-/// Fades and lifts [child] into place the first time it scrolls into view.
-/// Uses only opacity and transform. Reduced motion: shown immediately.
-class Reveal extends StatelessWidget {
-  const Reveal({
-    super.key,
-    required this.child,
-    this.delay = Duration.zero,
-    this.offset = 28,
-    this.duration = Motion.reveal,
-  });
-
-  final Widget child;
-  final Duration delay;
-  final double offset;
-  final Duration duration;
-
-  @override
-  Widget build(BuildContext context) {
-    if (reduceMotion(context)) return child;
-    return InView(
-      builder: (context, visible) => _Entrance(
-        play: visible,
-        delay: delay,
-        duration: duration,
-        // alwaysIncludeSemantics: content waiting to be revealed stays in the
-        // accessibility tree, so screen readers and keyboard users reach it.
-        builder: (t, child) => Opacity(
-          opacity: t,
-          alwaysIncludeSemantics: true,
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * offset),
-            child: child,
-          ),
-        ),
-        child: child,
-      ),
-    );
-  }
-}
-
-/// Uncovers [child] from the bottom edge while it settles from a slight zoom:
-/// a masked image reveal. Reduced motion: shown immediately.
-class MaskReveal extends StatelessWidget {
-  const MaskReveal({
-    super.key,
-    required this.child,
-    this.delay = Duration.zero,
-    this.duration = Motion.slow,
-  });
-
-  final Widget child;
-  final Duration delay;
-  final Duration duration;
-
-  @override
-  Widget build(BuildContext context) {
-    if (reduceMotion(context)) return child;
-    return InView(
-      threshold: 0.08,
-      builder: (context, visible) => _Entrance(
-        play: visible,
-        delay: delay,
-        duration: duration,
-        builder: (t, child) => ClipRect(
-          clipper: _FromBottomClipper(t),
-          child: Transform.scale(scale: 1.12 - 0.12 * t, child: child),
-        ),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _FromBottomClipper extends CustomClipper<Rect> {
-  const _FromBottomClipper(this.t);
-  final double t;
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(0, size.height * (1 - t), size.width, size.height);
-
-  @override
-  bool shouldReclip(_FromBottomClipper old) => old.t != t;
-}
-
-/// Runs a single 0 -> 1 animation once [play] turns true (after [delay]).
-class _Entrance extends StatefulWidget {
-  const _Entrance({
-    required this.play,
-    required this.delay,
-    required this.duration,
-    required this.builder,
-    required this.child,
-  });
-
-  final bool play;
-  final Duration delay;
-  final Duration duration;
-  final Widget Function(double t, Widget child) builder;
-  final Widget child;
-
-  @override
-  State<_Entrance> createState() => _EntranceState();
-}
-
-class _EntranceState extends State<_Entrance>
-    with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: widget.duration);
-  late final _curve = CurvedAnimation(parent: _c, curve: Motion.settle);
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.play) _start();
-  }
-
-  @override
-  void didUpdateWidget(_Entrance old) {
-    super.didUpdateWidget(old);
-    if (widget.play && !old.play) _start();
-  }
-
-  void _start() {
-    if (widget.delay == Duration.zero) {
-      _c.forward();
-    } else {
-      _timer = Timer(widget.delay, () {
-        if (mounted) _c.forward();
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _curve,
-    child: widget.child,
-    builder: (context, child) => widget.builder(_curve.value, child!),
-  );
-}
-
 /// Builds [child] only once it is within about a screen of the viewport,
 /// showing [placeholder] until then. Keeps below-the-fold images and video
 /// from downloading on first load.
@@ -340,6 +184,58 @@ class LazyMedia extends StatelessWidget {
     builder: (context, visible) =>
         visible ? child : (placeholder ?? const SizedBox()),
   );
+}
+
+/// Shows [child] only while some of it is within the window, and [offScreen]
+/// otherwise. For things that cost work on every frame, such as video.
+class OnScreen extends StatefulWidget {
+  const OnScreen({super.key, required this.child, required this.offScreen});
+  final Widget child;
+  final Widget offScreen;
+
+  @override
+  State<OnScreen> createState() => _OnScreenState();
+}
+
+class _OnScreenState extends State<OnScreen> {
+  ScrollPosition? _position;
+  bool _visible = true;
+  bool _scheduled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final p = Scrollable.maybeOf(context)?.position;
+    if (p != _position) {
+      _position?.removeListener(_schedule);
+      _position = p?..addListener(_schedule);
+    }
+  }
+
+  void _schedule() {
+    if (_scheduled) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || !box.attached) return;
+      final top = box.localToGlobal(Offset.zero).dy;
+      final visible =
+          top < MediaQuery.sizeOf(context).height && top + box.size.height > 0;
+      if (visible != _visible) setState(() => _visible = visible);
+    });
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_schedule);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _visible ? widget.child : widget.offScreen;
 }
 
 // ---------------------------------------------------------------------------

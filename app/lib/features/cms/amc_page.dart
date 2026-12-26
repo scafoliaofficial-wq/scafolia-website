@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/responsive.dart';
 import '../../shared/state_views.dart';
 import '../leads/inquiry_models.dart';
+import '../site/page_layout.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
 import '../../shared/sample_label.dart';
@@ -56,37 +57,17 @@ class _Plans extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final columns = context.responsive(mobile: 1, tablet: 2, desktop: 3);
-    final theme = Theme.of(context);
-    return SingleChildScrollView(
-      child: ResponsiveContainer(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Maintenance plans', style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              const Text(
-                'Keep your aquarium healthy all year with a regular service plan.',
-              ),
-              const SizedBox(height: 20),
-              LayoutBuilder(
-                builder: (context, c) {
-                  const gap = 16.0;
-                  final width = (c.maxWidth - gap * (columns - 1)) / columns;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      for (final t in tiers)
-                        SizedBox(width: width, child: _TierCard(t)),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
+    return PublicPage(
+      callToAction: true,
+      header: const PageHeader(
+        eyebrow: 'Care plans',
+        title: 'Maintenance plans',
+        intro:
+            'Keep your aquarium healthy all year with a regular service plan.',
+      ),
+      child: EqualHeightGrid(
+        columns: columns,
+        children: [for (final t in tiers) _TierCard(t)],
       ),
     );
   }
@@ -100,8 +81,9 @@ class _TierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -109,20 +91,21 @@ class _TierCard extends StatelessWidget {
               const SampleLabel(text: 'Sample plan and price'),
               const SizedBox(height: 6),
             ],
-            Text(tier.name, style: theme.textTheme.titleLarge),
+            Text(tier.name, style: theme.textTheme.headlineMedium),
             if ((tier.priceText ?? '').isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 tier.priceText!,
-                style: theme.textTheme.headlineSmall?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
             const SizedBox(height: 12),
             for (final f in tier.features)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
+                padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -136,7 +119,8 @@ class _TierCard extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 16),
+            const Spacer(),
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: FilledButton(

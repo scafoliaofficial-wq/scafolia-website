@@ -7,7 +7,7 @@ import 'package:goldfish_aquarium/features/admin/admin_auth_repository.dart';
 import 'package:goldfish_aquarium/features/admin/admin_login_page.dart';
 import 'package:goldfish_aquarium/features/admin/admin_shell.dart';
 import 'package:goldfish_aquarium/features/admin/leads/leads_page.dart';
-import 'package:goldfish_aquarium/features/admin/theme/theme_admin_page.dart';
+import 'package:goldfish_aquarium/features/admin/cms/cms_home_page.dart';
 import 'package:goldfish_aquarium/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,11 +46,16 @@ Future<ProviderContainer> pumpAdmin(
 }
 
 void main() {
+  test('the theme is set in code, so the menu has no Theme entry', () {
+    expect(adminDestinations.map((d) => d.label), isNot(contains('Theme')));
+    expect(adminIndexFor('/admin/theme'), -1);
+  });
+
   group('adminIndexFor', () {
     test('matches each page', () {
       expect(adminIndexFor('/admin'), 0);
       expect(adminIndexFor('/admin/inventory'), 1);
-      expect(adminIndexFor('/admin/theme'), 6);
+      expect(adminIndexFor('/admin/cms'), 5);
     });
     test('nested pages belong to their section; Dashboard is exact only', () {
       expect(adminIndexFor('/admin/leads/123'), 2);
@@ -94,10 +99,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'Theme'));
+    await tester.tap(find.widgetWithText(ListTile, 'CMS'));
     await tester.pumpAndSettle();
-    expect(find.byType(ThemeAdminPage), findsOneWidget);
-    expect(find.widgetWithText(AppBar, 'Theme'), findsOneWidget);
+    expect(find.byType(CmsHomePage), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'CMS'), findsOneWidget);
   });
 
   testWidgets('public shell is not shown around admin pages', (tester) async {

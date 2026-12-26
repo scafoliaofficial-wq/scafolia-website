@@ -5,11 +5,16 @@ import 'package:web/web.dart' as web;
 
 import 'file_picker.dart';
 
-Future<PickedFile?> pickImageFile() {
+Future<PickedFile?> pickImageFile() =>
+    _pickFile('image/jpeg,image/png,image/webp');
+
+Future<PickedFile?> pickVideoFile() => _pickFile('video/mp4');
+
+Future<PickedFile?> _pickFile(String accept) {
   final done = Completer<PickedFile?>();
   final input = web.HTMLInputElement()
     ..type = 'file'
-    ..accept = 'image/jpeg,image/png,image/webp';
+    ..accept = accept;
 
   input.onchange = ((web.Event _) {
     final files = input.files;

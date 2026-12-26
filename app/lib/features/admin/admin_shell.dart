@@ -15,7 +15,6 @@ const adminDestinations = <NavDestination>[
   NavDestination('Orders', '/admin/orders', Icons.receipt_long_outlined),
   NavDestination('Reviews', '/admin/reviews', Icons.star_outline),
   NavDestination('CMS', '/admin/cms', Icons.edit_note_outlined),
-  NavDestination('Theme', '/admin/theme', Icons.palette_outlined),
 ];
 
 /// Index of the menu entry that [location] belongs to, or -1.

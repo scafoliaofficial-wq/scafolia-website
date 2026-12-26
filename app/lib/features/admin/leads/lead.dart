@@ -20,7 +20,8 @@ enum LeadStatus {
   LeadStatus? get next => index + 1 < values.length ? values[index + 1] : null;
 }
 
-/// How the lead arrived. `order` leads come from the cart's WhatsApp button.
+/// How the lead arrived. `order` leads are old ones, from
+/// the cart the site used to have.
 enum LeadSource {
   inquiry('inquiry', 'Inquiry'),
   callback('callback', 'Callback'),
@@ -38,7 +39,7 @@ enum LeadSource {
   }
 }
 
-/// A visitor's inquiry, callback request or cart order, as the admin sees it.
+/// A visitor's inquiry, callback request or old cart order, as the admin sees it.
 class Lead {
   const Lead({
     required this.id,

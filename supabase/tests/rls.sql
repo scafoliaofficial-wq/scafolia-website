@@ -53,6 +53,16 @@ begin
   select count(*) into n from public.client_inquiries;
   assert n = 0, 'anon must not read inquiries';
 
+  -- home page video: visitors read it, never change it
+  select count(*) into n from public.home_video;
+  assert n = 1, 'anon must read the home video row';
+  denied := false;
+  begin
+    update public.home_video set caption = 'hacked';
+  exception when insufficient_privilege then denied := true;
+  end;
+  assert denied, 'anon must NOT change the home video';
+
   -- 5. anon cannot read admin-only tables / views
   denied := false;
   begin
@@ -347,6 +357,20 @@ begin
     select count(*) into n from public.orders where customer_name = 'A';
     assert n = 0, 'a rejected order leaves nothing behind';
   end;
+
+  -- home page video: admin can change it, within the rules
+  update public.home_video set video_path = 'home/00112233445566aa.mp4',
+    poster_path = 'home/00112233445566bb.jpg', caption = 'Test';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin can change the home video';
+  raised := false;
+  begin update public.home_video set video_path = 'https://evil.test/x.mp4';
+  exception when check_violation then raised := true; end;
+  assert raised, 'only uploaded videos are accepted';
+  raised := false;
+  begin update public.home_video set poster_path = null;
+  exception when check_violation then raised := true; end;
+  assert raised, 'an uploaded video needs a cover';
 
   -- admin can moderate reviews
   update public.reviews set status = 'approved' where id = 'cccccccc-0000-0000-0000-000000000002';

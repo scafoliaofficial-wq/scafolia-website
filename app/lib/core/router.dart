@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/admin/admin_guard.dart';
 import '../features/admin/admin_screens.dart' deferred as admin;
-import '../features/cart/cart_page.dart';
 import '../features/catalog/catalog_page.dart';
 import '../features/home/home_page.dart';
 import '../features/cms/about_page.dart';
 import '../features/cms/amc_page.dart';
 import '../features/cms/portfolio_page.dart';
+import '../features/gallery/gallery_page.dart';
 import '../features/leads/contact_page.dart';
 import '../features/reviews/reviews_page.dart';
 import '../features/catalog/item_detail_page.dart';
@@ -75,10 +75,15 @@ List<RouteBase> buildRoutes() => [
           ),
         ],
       ),
-      GoRoute(path: '/cart', builder: (context, state) => const CartPage()),
+      // The site had a cart once; old links and bookmarks go to the products.
+      GoRoute(path: '/cart', redirect: (context, state) => '/catalog'),
       GoRoute(
         path: '/portfolio',
         builder: (context, state) => const PortfolioPage(),
+      ),
+      GoRoute(
+        path: '/gallery',
+        builder: (context, state) => const GalleryPage(),
       ),
       GoRoute(path: '/amc', builder: (context, state) => const AmcPage()),
       GoRoute(path: '/about', builder: (context, state) => const AboutPage()),
@@ -196,11 +201,12 @@ List<RouteBase> buildRoutes() => [
             builder: (context, state) =>
                 _admin(AdminScreen.cmsTransformations, state),
           ),
+          GoRoute(
+            path: 'home-video',
+            builder: (context, state) =>
+                _admin(AdminScreen.cmsHomeVideo, state),
+          ),
         ],
-      ),
-      GoRoute(
-        path: '/admin/theme',
-        builder: (context, state) => _admin(AdminScreen.theme, state),
       ),
     ],
   ),

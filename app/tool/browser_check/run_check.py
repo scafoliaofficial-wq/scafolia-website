@@ -3,7 +3,7 @@ Chrome/Edge, and prints the report the page POSTs back.
 
 Usage (repo root):
   python -I app/tool/browser_check/run_check.py              # every check
-  python -I app/tool/browser_check/run_check.py cart_storage # just one
+  python -I app/tool/browser_check/run_check.py image_processor # just one
 Exit code 0 only if every check printed PASS.
 """
 import http.server

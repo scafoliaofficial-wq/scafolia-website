@@ -28,3 +28,6 @@ class PickedFile {
 typedef ImagePickerFn = Future<PickedFile?> Function();
 
 Future<PickedFile?> pickImageFile() => impl.pickImageFile();
+
+/// Opens the browser's file dialog for MP4 videos. Returns null if cancelled.
+Future<PickedFile?> pickVideoFile() => impl.pickVideoFile();

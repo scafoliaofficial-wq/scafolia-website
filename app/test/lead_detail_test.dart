@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:goldfish_aquarium/features/admin/leads/lead.dart';
 import 'package:goldfish_aquarium/features/admin/leads/lead_detail_page.dart';
 import 'package:goldfish_aquarium/features/admin/leads/lead_outreach.dart';
-import 'package:goldfish_aquarium/features/cart/url_opener.dart';
+import 'package:goldfish_aquarium/shared/url_opener.dart';
 import 'package:goldfish_aquarium/features/admin/leads/leads_page.dart';
 import 'package:goldfish_aquarium/features/admin/leads/leads_repository.dart';
 import 'package:material_ui/material_ui.dart';

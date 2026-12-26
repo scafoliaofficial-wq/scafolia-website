@@ -8,6 +8,7 @@ import '../../shared/state_views.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
 import 'transformations_section.dart';
+import '../site/page_layout.dart';
 import '../../shared/sample_label.dart';
 
 /// Portfolio grid with style filter chips; tapping a project opens a detail dialog.
@@ -35,61 +36,59 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
           ];
     return Material(
       type: MaterialType.transparency,
-      child: SingleChildScrollView(
-        child: ResponsiveContainer(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: PublicPage(
+        callToAction: true,
+        header: const PageHeader(
+          eyebrow: 'Portfolio',
+          title: 'Our work',
+          image: 'brand/gallery/driftwood-arch.webp',
+          intro:
+              'Planted aquariums, paludariums and terrariums, each grown for '
+              'the space it lives in.',
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  'Our work',
-                  style: Theme.of(context).textTheme.headlineSmall,
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _style == null,
+                  onSelected: (_) => setState(() => _style = null),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('All'),
-                      selected: _style == null,
-                      onSelected: (_) => setState(() => _style = null),
-                    ),
-                    for (final s in styles)
-                      ChoiceChip(
-                        label: Text(s.label),
-                        selected: _style == s,
-                        onSelected: (_) => setState(() => _style = s),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                projects.when(
-                  loading: () =>
-                      const SizedBox(height: 240, child: LoadingView()),
-                  error: (_, _) => SizedBox(
-                    height: 240,
-                    child: ErrorView(
-                      message: 'Could not load projects.',
-                      onRetry: () => ref.invalidate(portfolioProvider(_style)),
-                    ),
+                for (final s in styles)
+                  ChoiceChip(
+                    label: Text(s.label),
+                    selected: _style == s,
+                    onSelected: (_) => setState(() => _style = s),
                   ),
-                  data: (list) => list.isEmpty
-                      ? const SizedBox(
-                          height: 240,
-                          child: EmptyView(
-                            message: 'No projects to show here yet.',
-                            icon: Icons.photo_library_outlined,
-                          ),
-                        )
-                      : _Grid(list),
-                ),
-                const SizedBox(height: 40),
-                const TransformationsSection(),
               ],
             ),
-          ),
+            const SizedBox(height: 16),
+            projects.when(
+              loading: () => const SizedBox(height: 240, child: LoadingView()),
+              error: (_, _) => SizedBox(
+                height: 240,
+                child: ErrorView(
+                  message: 'Could not load projects.',
+                  onRetry: () => ref.invalidate(portfolioProvider(_style)),
+                ),
+              ),
+              data: (list) => list.isEmpty
+                  ? const SizedBox(
+                      height: 240,
+                      child: EmptyView(
+                        message: 'No projects to show here yet.',
+                        icon: Icons.photo_library_outlined,
+                      ),
+                    )
+                  : _Grid(list),
+            ),
+            const SizedBox(height: 72),
+            const TransformationsSection(),
+          ],
         ),
       ),
     );
@@ -106,7 +105,7 @@ class _Grid extends ConsumerWidget {
     final mediaUrl = ref.watch(mediaUrlProvider);
     return LayoutBuilder(
       builder: (context, c) {
-        const gap = 16.0;
+        const gap = 20.0;
         final width = (c.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
@@ -116,6 +115,7 @@ class _Grid extends ConsumerWidget {
               SizedBox(
                 width: width,
                 child: Card(
+                  margin: EdgeInsets.zero,
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     key: Key('project-${p.id}'),
@@ -135,7 +135,7 @@ class _Grid extends ConsumerWidget {
                           semanticLabel: p.title,
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(18),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -145,7 +145,9 @@ class _Grid extends ConsumerWidget {
                               ],
                               Text(
                                 p.title,
-                                style: Theme.of(context).textTheme.titleMedium,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall,
                               ),
                               const SizedBox(height: 2),
                               Text(

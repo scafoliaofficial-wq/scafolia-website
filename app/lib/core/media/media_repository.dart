@@ -99,7 +99,7 @@ class MediaRepository {
     return '$folder/$hash.${extensionForMime(mimeType)}';
   }
 
-  /// Uploads already-compressed image [bytes] and returns its public URL.
+  /// Uploads [bytes] (a compressed image, or a video) as they are and returns its public URL.
   Future<UploadedMedia> upload({
     required MediaBucket bucket,
     required String folder,

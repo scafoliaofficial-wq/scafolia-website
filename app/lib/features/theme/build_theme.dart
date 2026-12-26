@@ -1,80 +1,101 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'theme_config.dart';
+/// The site's colors, taken from the logo. To change the theme, edit these.
+abstract final class SiteColors {
+  /// Page background: the logo's near-black.
+  static const background = Color(0xFF010206);
 
-/// Parses `#RRGGBB` (the only format the database allows) into an opaque color.
-/// Throws [FormatException] for anything else.
-Color parseHexColor(String hex) {
-  final match = RegExp(r'^#([0-9A-Fa-f]{6})$').firstMatch(hex.trim());
-  if (match == null) {
-    throw FormatException('Expected a #RRGGBB color', hex);
-  }
-  return Color(0xFF000000 | int.parse(match.group(1)!, radix: 16));
+  /// App bar, cards and sheets.
+  static const surface = Color(0xFF10140F);
+
+  /// Buttons, links and prices: the logo's gold.
+  static const primary = Color(0xFFC9A46A);
+  static const onPrimary = Color(0xFF000000);
+
+  /// A lighter gold, for badges.
+  static const primaryContainer = Color(0xFFDDBD88);
+
+  /// Leaf green.
+  static const accent = Color(0xFF7FA36B);
+
+  static const text = Color(0xFFF3EBDD);
 }
 
-/// Black or white, whichever reads better on [background].
-Color onColor(Color background) => background.computeLuminance() > 0.5
-    ? const Color(0xFF000000)
-    : const Color(0xFFFFFFFF);
-
-/// Theme tokens that have no slot in [ColorScheme] but are part of the design.
-@immutable
-class AppColors extends ThemeExtension<AppColors> {
-  const AppColors({required this.primaryHover, required this.accent});
-
-  final Color primaryHover;
-  final Color accent;
-
-  @override
-  AppColors copyWith({Color? primaryHover, Color? accent}) => AppColors(
-    primaryHover: primaryHover ?? this.primaryHover,
-    accent: accent ?? this.accent,
-  );
-
-  @override
-  AppColors lerp(ThemeExtension<AppColors>? other, double t) {
-    if (other is! AppColors) return this;
-    return AppColors(
-      primaryHover: Color.lerp(primaryHover, other.primaryHover, t)!,
-      accent: Color.lerp(accent, other.accent, t)!,
-    );
-  }
-}
-
-/// Maps the six database colors onto a Material 3 theme.
-///
-///   primary_color    -> colorScheme.primary
-///   primary_hover    -> AppColors.primaryHover (also the primary container)
-///   accent_color     -> colorScheme.secondary / AppColors.accent
-///   surface_color    -> colorScheme.surface (cards, sheets)
-///   background_color -> scaffoldBackgroundColor
-///   text_primary     -> colorScheme.onSurface
-ThemeData buildThemeData(ThemeConfig config) {
-  final primary = parseHexColor(config.primaryColor);
-  final hover = parseHexColor(config.primaryHover);
-  final accent = parseHexColor(config.accentColor);
-  final surface = parseHexColor(config.surfaceColor);
-  final background = parseHexColor(config.backgroundColor);
-  final text = parseHexColor(config.textPrimary);
-
-  final scheme = ColorScheme.fromSeed(seedColor: primary).copyWith(
-    primary: primary,
-    onPrimary: onColor(primary),
-    primaryContainer: hover,
-    onPrimaryContainer: onColor(hover),
-    secondary: accent,
-    onSecondary: onColor(accent),
-    surface: surface,
-    onSurface: text,
-  );
+/// The one theme of the whole site, admin included.
+ThemeData buildSiteTheme() {
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: SiteColors.primary,
+        // Dark derived shades (borders, muted text, menus) to suit the
+        // near-black background.
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: SiteColors.primary,
+        onPrimary: SiteColors.onPrimary,
+        primaryContainer: SiteColors.primaryContainer,
+        onPrimaryContainer: SiteColors.onPrimary,
+        secondary: SiteColors.accent,
+        onSecondary: SiteColors.onPrimary,
+        // Selected chips and quiet buttons: deep leaf green.
+        secondaryContainer: const Color(0xFF26361F),
+        onSecondaryContainer: const Color(0xFFD3E6C4),
+        surface: SiteColors.surface,
+        onSurface: SiteColors.text,
+        // Green-black steps for bands, cards and menus.
+        surfaceContainerLowest: const Color(0xFF060805),
+        surfaceContainerLow: const Color(0xFF0B0F0A),
+        surfaceContainer: const Color(0xFF131812),
+        surfaceContainerHigh: const Color(0xFF191F17),
+        surfaceContainerHighest: const Color(0xFF20271D),
+        outlineVariant: const Color(0xFF2F382B),
+      );
 
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: background,
-    extensions: [AppColors(primaryHover: hover, accent: accent)],
+    scaffoldBackgroundColor: SiteColors.background,
+    cardTheme: CardThemeData(
+      color: scheme.surfaceContainer,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+    ),
   );
   return base.copyWith(textTheme: brandTextTheme(base.textTheme));
+}
+
+/// [base] with roomier form fields and buttons for the public pages. The admin
+/// keeps the compact defaults.
+ThemeData publicTheme(ThemeData base) {
+  final scheme = base.colorScheme;
+  OutlineInputBorder border(Color c, [double width = 1]) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: c, width: width),
+  );
+  const button = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(64, 48)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+  );
+  return base.copyWith(
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: scheme.surfaceContainer,
+      border: border(scheme.outline),
+      enabledBorder: border(scheme.outline),
+      focusedBorder: border(scheme.primary, 2),
+      errorBorder: border(scheme.error),
+      focusedErrorBorder: border(scheme.error, 2),
+    ),
+    filledButtonTheme: const FilledButtonThemeData(style: button),
+    outlinedButtonTheme: const OutlinedButtonThemeData(style: button),
+    chipTheme: base.chipTheme.copyWith(
+      shape: const StadiumBorder(),
+      side: BorderSide(color: scheme.outlineVariant),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    ),
+  );
 }
 
 /// Font family of the display serif bundled in pubspec.yaml.
@@ -97,13 +118,4 @@ TextTheme brandTextTheme(TextTheme t) {
     headlineMedium: serif(t.headlineMedium),
     headlineSmall: serif(t.headlineSmall, height: 1.15),
   );
-}
-
-/// Like [buildThemeData] but never throws: a bad palette keeps the app usable.
-ThemeData buildThemeDataSafe(ThemeConfig config) {
-  try {
-    return buildThemeData(config);
-  } on FormatException {
-    return buildThemeData(ThemeConfig.fallback);
-  }
 }

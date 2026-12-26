@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/state_views.dart';
-import '../../cart/url_opener.dart';
+import '../../../shared/url_opener.dart';
 import '../orders/lead_order.dart';
 import 'lead.dart';
 import 'lead_outreach.dart';

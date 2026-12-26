@@ -5,10 +5,12 @@ import '../../cms/cms_repository.dart'
     show
         amcTiersProvider,
         founderProvider,
+        homeVideoProvider,
         milestonesProvider,
         portfolioProvider,
         pressProvider,
         transformationsProvider;
+import '../../cms/home_video.dart';
 import 'admin_cms_models.dart';
 
 class CmsAdminException implements Exception {
@@ -31,6 +33,8 @@ class AdminCmsRepository {
     this.deleteRow,
     this.fetchFounder,
     this.upsertFounder,
+    this.fetchHomeVideo,
+    this.upsertHomeVideo,
   });
 
   /// Rows of [table] ordered by `sort_order`.
@@ -44,6 +48,8 @@ class AdminCmsRepository {
   final Future<int> Function(String table, String id)? deleteRow;
   final Future<Map<String, dynamic>?> Function()? fetchFounder;
   final Future<void> Function(Map<String, dynamic> row)? upsertFounder;
+  final Future<Map<String, dynamic>?> Function()? fetchHomeVideo;
+  final Future<void> Function(Map<String, dynamic> row)? upsertHomeVideo;
 
   Future<T> _guard<T>(Future<T> Function() f) async {
     try {
@@ -109,6 +115,16 @@ class AdminCmsRepository {
         validateMaxLength(d.credentials, 500);
     if (err != null) throw CmsAdminException(err);
     await _guard(() => upsertFounder!(d.toRow()));
+  }
+
+  // ---- home page video ----
+  Future<HomeVideo> homeVideo() async =>
+      HomeVideo.fromRow(await fetchHomeVideo!());
+
+  Future<void> saveHomeVideo(HomeVideo v) async {
+    final err = validateMaxLength(v.caption, maxHomeVideoCaption);
+    if (err != null) throw CmsAdminException(err);
+    await _guard(() => upsertHomeVideo!(v.toRow()));
   }
 
   // ---- milestones ----
@@ -315,11 +331,20 @@ final adminCmsRepositoryProvider = Provider<AdminCmsRepository>((ref) {
     upsertFounder: (row) async {
       await client.from('founder_profile').upsert(row);
     },
+    fetchHomeVideo: () =>
+        client.from('home_video').select().eq('id', 1).maybeSingle(),
+    upsertHomeVideo: (row) async {
+      await client.from('home_video').upsert(row);
+    },
   );
 });
 
 final adminFounderProvider = FutureProvider<FounderDraft>(
   (ref) => ref.watch(adminCmsRepositoryProvider).founder(),
+);
+
+final adminHomeVideoProvider = FutureProvider<HomeVideo>(
+  (ref) => ref.watch(adminCmsRepositoryProvider).homeVideo(),
 );
 
 final adminMilestonesProvider = FutureProvider<List<AdminMilestone>>(
@@ -340,6 +365,9 @@ final adminTransformationsProvider = FutureProvider<List<AdminTransformation>>(
 final adminTiersProvider = FutureProvider<List<AdminTier>>(
   (ref) => ref.watch(adminCmsRepositoryProvider).tiers(),
 );
+
+/// Reload the video on the public home page after an admin change.
+void refreshPublicHomeVideo(WidgetRef ref) => ref.invalidate(homeVideoProvider);
 
 /// Reload the public AMC page after an admin change.
 void refreshPublicTiers(WidgetRef ref) => ref.invalidate(amcTiersProvider);

@@ -9,6 +9,7 @@ import 'analytics/forecast_page.dart';
 import 'cms/about_admin_page.dart';
 import 'cms/amc_admin_page.dart';
 import 'cms/cms_home_page.dart';
+import 'cms/home_video_admin_page.dart';
 import 'cms/portfolio_admin_page.dart';
 import 'cms/transformations_admin_page.dart';
 import 'dashboard/dashboard_page.dart';
@@ -22,7 +23,6 @@ import 'orders/lead_order.dart';
 import 'orders/order_detail_page.dart';
 import 'orders/orders_page.dart';
 import 'reviews/admin_reviews_page.dart';
-import 'theme/theme_admin_page.dart';
 
 // This library is imported with `deferred as admin` in core/router.dart, so
 // everything it imports is downloaded only when an admin page is first opened.
@@ -77,7 +77,7 @@ Widget buildAdminScreen(AdminScreen screen, GoRouterState state) {
       return const AmcAdminPage();
     case AdminScreen.cmsTransformations:
       return const TransformationsAdminPage();
-    case AdminScreen.theme:
-      return const ThemeAdminPage();
+    case AdminScreen.cmsHomeVideo:
+      return const HomeVideoAdminPage();
   }
 }

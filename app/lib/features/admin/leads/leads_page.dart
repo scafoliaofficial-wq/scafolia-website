@@ -7,7 +7,7 @@ import '../widgets/admin_data_table.dart';
 import 'lead.dart';
 import 'leads_repository.dart';
 
-/// `/admin/leads`: every inquiry, callback request and cart order, newest first.
+/// `/admin/leads`: every inquiry, callback request and old cart order, newest first.
 /// Unread leads are bold with a dot.
 class LeadsPage extends ConsumerStatefulWidget {
   const LeadsPage({super.key});

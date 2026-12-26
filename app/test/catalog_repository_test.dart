@@ -58,6 +58,10 @@ class FakeSource implements CatalogSource {
   @override
   Future<List<Map<String, dynamic>>> imagesForItems(List<String> ids) async =>
       imageRows;
+
+  @override
+  Future<List<Map<String, dynamic>>> variantsForItems(List<String> ids) async =>
+      const [];
 }
 
 Map<String, dynamic> itemRow(String id, String name) => {

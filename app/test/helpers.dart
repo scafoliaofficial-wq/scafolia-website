@@ -14,22 +14,6 @@ import 'package:goldfish_aquarium/features/admin/reviews/admin_reviews_repositor
 import 'package:goldfish_aquarium/features/admin/mfa_repository.dart';
 import 'package:goldfish_aquarium/features/cms/cms_repository.dart';
 import 'package:goldfish_aquarium/features/reviews/review_repository.dart';
-import 'package:goldfish_aquarium/features/theme/theme_provider.dart';
-import 'package:goldfish_aquarium/features/theme/theme_repository.dart';
-
-Map<String, dynamic> themeRow({
-  String name = 'Ocean',
-  String primary = '#0284C7',
-}) => {
-  'id': 1,
-  'theme_name': name,
-  'primary_color': primary,
-  'primary_hover': '#0369A1',
-  'accent_color': '#F59E0B',
-  'surface_color': '#FFFFFF',
-  'background_color': '#F8FAFC',
-  'text_primary': '#0F172A',
-};
 
 /// A catalog with nothing in it (or the given rows), so no test hits the network.
 class FakeCatalogSource implements CatalogSource {
@@ -37,12 +21,14 @@ class FakeCatalogSource implements CatalogSource {
     this.categoryRows = const [],
     this.itemRows = const [],
     this.imageRows = const [],
+    this.variantRowsForList = const [],
     this.failItems = false,
   });
 
   final List<Map<String, dynamic>> categoryRows;
   final List<Map<String, dynamic>> itemRows;
   final List<Map<String, dynamic>> imageRows;
+  final List<Map<String, dynamic>> variantRowsForList;
   bool failItems;
   final itemQueries = <Map<String, String?>>[];
   final featuredQueries = <int?>[];
@@ -86,12 +72,14 @@ class FakeCatalogSource implements CatalogSource {
   @override
   Future<List<Map<String, dynamic>>> imagesForItems(List<String> ids) async =>
       imageRows;
+
+  @override
+  Future<List<Map<String, dynamic>>> variantsForItems(List<String> ids) async =>
+      variantRowsForList;
 }
 
-/// Overrides that keep widget tests off the network. Push theme updates with
-/// [changes].add(themeRow(...)).
+/// Overrides that keep widget tests off the network.
 List<Override> fakeBackendOverrides({
-  StreamController<Map<String, dynamic>>? changes,
   CatalogSource? catalog,
   List<Map<String, dynamic>> reviewRows = const [],
   CmsFetch? cmsFetch,
@@ -150,10 +138,4 @@ List<Override> fakeBackendOverrides({
     ),
   ),
   mediaUrlProvider.overrideWithValue((path) => 'https://cdn.test/$path'),
-  themeRepositoryProvider.overrideWithValue(
-    ThemeRepository(() async => themeRow()),
-  ),
-  themeChangesProvider.overrideWithValue(
-    changes?.stream ?? const Stream.empty(),
-  ),
 ];

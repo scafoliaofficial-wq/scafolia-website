@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supabase_client.dart';
-import '../cart/customer_validation.dart';
-import '../cart/order_repository.dart' show InquiryInsert;
+import '../../shared/customer_validation.dart';
 import 'inquiry_models.dart';
 
 const int maxInquiryEmailLength = 254;
 const int maxInquiryMessage = 2000;
+
+/// Writes one row to `client_inquiries`. Faked in tests.
+typedef InquiryInsert = Future<void> Function(Map<String, dynamic> row);
 
 /// Saves contact-form and callback requests as leads.
 class InquiryRepository {

@@ -21,5 +21,5 @@ enum AdminScreen {
   cmsPortfolio,
   cmsAmc,
   cmsTransformations,
-  theme,
+  cmsHomeVideo,
 }

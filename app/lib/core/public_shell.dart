@@ -2,8 +2,8 @@ import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/cart/widgets/cart_button.dart';
-import '../features/cart/widgets/whatsapp_fab.dart';
+import '../features/theme/build_theme.dart';
+import '../features/whatsapp/whatsapp_fab.dart';
 import '../features/leads/callback_sheet.dart';
 import '../features/leads/inquiry_models.dart';
 import '../shared/app_network_image.dart';
@@ -24,6 +24,7 @@ const publicDestinations = <NavDestination>[
   NavDestination('Home', '/', Icons.home_outlined),
   NavDestination('Catalog', '/catalog', Icons.set_meal_outlined),
   NavDestination('Portfolio', '/portfolio', Icons.photo_library_outlined),
+  NavDestination('Gallery', '/gallery', Icons.collections_outlined),
   NavDestination('Care plans', '/amc', Icons.build_outlined),
   NavDestination('About', '/about', Icons.person_outline),
   NavDestination('Reviews', '/reviews', Icons.star_outline),
@@ -69,8 +70,9 @@ class BrandTitle extends StatelessWidget {
                     SiteInfo.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: SiteColors.primary,
+                      fontSize: 28,
                       letterSpacing: 1.5,
                     ),
                   ),
@@ -143,11 +145,14 @@ class PublicShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _FocusFromTop(
-      location: location,
-      child: context.isDesktop
-          ? _DesktopFrame(location, child)
-          : _MobileFrame(location, child),
+    return Theme(
+      data: publicTheme(Theme.of(context)),
+      child: _FocusFromTop(
+        location: location,
+        child: context.isDesktop
+            ? _DesktopFrame(location, child)
+            : _MobileFrame(location, child),
+      ),
     );
   }
 }
@@ -217,6 +222,8 @@ class _DesktopFrame extends StatelessWidget {
           1,
           AppBar(
             backgroundColor: scheme.surface,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
             title: const BrandTitle(),
             actions: [
               for (var i = 0; i < publicDestinations.length; i++)
@@ -231,15 +238,12 @@ class _DesktopFrame extends StatelessWidget {
                 icon: const Icon(Icons.phone_callback_outlined),
                 label: const Text('Request Callback'),
               ),
-              const CartButton(),
               const SizedBox(width: 16),
             ],
           ),
         ),
         body: _focusOrderBody(2, child),
-        floatingActionButton: showWhatsAppFab(location)
-            ? _focusOrderBody(3, const WhatsAppFab())
-            : null,
+        floatingActionButton: _focusOrderBody(3, const WhatsAppFab()),
       ),
     );
   }
@@ -274,7 +278,7 @@ Widget _focusOrderBody(double order, Widget child) => Semantics(
   ),
 );
 
-/// Phones and tablets: a website-style header (logo, cart, "Menu") over the
+/// Phones and tablets: a website-style header (logo, "Menu") over the
 /// page, and a full-screen menu. No bottom tab bar or drawer, which made the
 /// site read like an app.
 class _MobileFrame extends StatelessWidget {
@@ -302,16 +306,13 @@ class _MobileFrame extends StatelessWidget {
             ),
             title: const BrandTitle(),
             actions: [
-              const CartButton(),
               _MenuButton(onPressed: () => showSiteMenu(context, location)),
               const SizedBox(width: 8),
             ],
           ),
         ),
         body: _focusOrderBody(2, child),
-        floatingActionButton: showWhatsAppFab(location)
-            ? _focusOrderBody(3, const WhatsAppFab())
-            : null,
+        floatingActionButton: _focusOrderBody(3, const WhatsAppFab()),
       ),
     );
   }
@@ -372,7 +373,7 @@ class _SiteMenu extends StatelessWidget {
   final BuildContext shellContext;
 
   static const _ink = Color(SiteInfo.brandBlack);
-  static const _gold = Color(0xFFC9A46A);
+  static const _gold = SiteColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -542,7 +543,7 @@ class _MenuLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    const gold = Color(0xFFC9A46A);
+    const gold = SiteColors.primary;
     return HoverFocus(
       builder: (context, active) => Semantics(
         selected: current,

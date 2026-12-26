@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supabase_client.dart';
 import 'cms_models.dart';
+import 'home_video.dart';
 
 /// Reads rows of [table] in `sort_order`. [publishedOnly] adds `is_published = true`.
 typedef CmsFetch = Future<List<Map<String, dynamic>>> Function(
@@ -21,6 +22,17 @@ class CmsRepository {
     if (rows.isEmpty) return null;
     final f = FounderProfile.fromJson(rows.first);
     return f.isEmpty ? null : f;
+  }
+
+  /// The home page video. Falls back to the one shipped with the website, so
+  /// a failed load never leaves a hole in the page.
+  Future<HomeVideo> homeVideo() async {
+    try {
+      final rows = await _fetch('home_video');
+      return HomeVideo.fromRow(rows.isEmpty ? null : rows.first);
+    } catch (_) {
+      return const HomeVideo.builtIn();
+    }
   }
 
   Future<List<Milestone>> milestones() async =>
@@ -53,8 +65,8 @@ final cmsRepositoryProvider = Provider<CmsRepository>((ref) {
   return CmsRepository((table, {publishedOnly = false}) async {
     var q = client.from(table).select();
     if (publishedOnly) q = q.eq('is_published', true);
-    // founder_profile has no sort_order column.
-    final rows = table == 'founder_profile'
+    // The single-row tables have no sort_order column.
+    final rows = table == 'founder_profile' || table == 'home_video'
         ? await q
         : await q.order('sort_order');
     return List<Map<String, dynamic>>.from(rows);
@@ -63,6 +75,9 @@ final cmsRepositoryProvider = Provider<CmsRepository>((ref) {
 
 final founderProvider = FutureProvider<FounderProfile?>(
   (ref) => ref.watch(cmsRepositoryProvider).founder(),
+);
+final homeVideoProvider = FutureProvider<HomeVideo>(
+  (ref) => ref.watch(cmsRepositoryProvider).homeVideo(),
 );
 final milestonesProvider = FutureProvider<List<Milestone>>(
   (ref) => ref.watch(cmsRepositoryProvider).milestones(),

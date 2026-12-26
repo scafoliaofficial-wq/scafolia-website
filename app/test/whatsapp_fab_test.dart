@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goldfish_aquarium/core/router.dart';
-import 'package:goldfish_aquarium/features/cart/url_opener.dart';
-import 'package:goldfish_aquarium/features/cart/whatsapp_link_builder.dart';
-import 'package:goldfish_aquarium/features/cart/widgets/whatsapp_fab.dart';
+import 'package:goldfish_aquarium/shared/url_opener.dart';
+import 'package:goldfish_aquarium/features/whatsapp/whatsapp_link_builder.dart';
+import 'package:goldfish_aquarium/features/whatsapp/whatsapp_fab.dart';
 import 'package:goldfish_aquarium/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,13 +44,6 @@ Future<ProviderContainer> pumpApp(
 }
 
 void main() {
-  test('hidden only on the cart page', () {
-    expect(showWhatsAppFab('/cart'), isFalse);
-    for (final p in ['/', '/catalog', '/catalog/koi', '/contact', '/about']) {
-      expect(showWhatsAppFab(p), isTrue, reason: p);
-    }
-  });
-
   testWidgets(
     'desktop: labelled button; tapping opens a chat with a greeting',
     (tester) async {
@@ -76,7 +69,7 @@ void main() {
     expect(find.byTooltip('Chat on WhatsApp'), findsOneWidget);
   });
 
-  testWidgets('present on every public page except the cart', (tester) async {
+  testWidgets('present on every public page', (tester) async {
     final f = Fixture();
     final c = await pumpApp(tester, f);
     final router = c.read(routerProvider);
@@ -93,9 +86,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(WhatsAppFab), findsOneWidget, reason: path);
     }
-    router.go('/cart');
-    await tester.pumpAndSettle();
-    expect(find.byType(WhatsAppFab), findsNothing);
   });
 
   testWidgets('not shown on admin pages (outside the public shell)', (

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:goldfish_aquarium/features/cart/url_opener.dart';
+import 'package:goldfish_aquarium/shared/url_opener.dart';
 import 'package:goldfish_aquarium/features/cms/about_page.dart';
 import 'package:material_ui/material_ui.dart';
 
