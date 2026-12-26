@@ -282,51 +282,56 @@ class _HeroState extends ConsumerState<_Hero>
                 : (screen.width >= 1200 ? t.displayLarge : t.displayMedium))
             ?.copyWith(color: Colors.white);
 
-    return SizedBox(
-      height: height,
+    // At least [height] tall; grows when enlarged text needs more room.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
       child: Stack(
-        fit: StackFit.expand,
+        alignment: Alignment.bottomCenter,
         children: [
-          const ColoredBox(color: _ink),
-          AnimatedBuilder(
-            animation: media,
-            builder: (context, child) =>
-                Transform.scale(scale: 1.1 - 0.1 * media.value, child: child),
-            child: AppNetworkImage(
-              url: mediaUrl(mobile ? SiteInfo.heroTall : SiteInfo.heroWide),
-              alignment: mobile
-                  ? const Alignment(0, 0.2)
-                  : const Alignment(0.3, -0.1),
-              placeholderColor: _ink,
-              semanticLabel:
-                  'A densely planted aquarium with red and green stem plants',
+          const Positioned.fill(child: ColoredBox(color: _ink)),
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: media,
+              builder: (context, child) =>
+                  Transform.scale(scale: 1.1 - 0.1 * media.value, child: child),
+              child: AppNetworkImage(
+                url: mediaUrl(mobile ? SiteInfo.heroTall : SiteInfo.heroWide),
+                alignment: mobile
+                    ? const Alignment(0, 0.2)
+                    : const Alignment(0.3, -0.1),
+                placeholderColor: _ink,
+                semanticLabel:
+                    'A densely planted aquarium with red and green stem plants',
+              ),
             ),
           ),
           // Bottom-weighted shade: the text sits over the dark substrate.
           // On phones the copy block is taller, so the shade starts higher.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: mobile
-                    ? const [0, 0.22, 0.5, 1]
-                    : const [0, 0.38, 0.72, 1],
-                colors: const [
-                  Color(0x33010206),
-                  Color(0x14010206),
-                  Color(0xC7010206),
-                  Color(0xF5010206),
-                ],
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: mobile
+                      ? const [0, 0.22, 0.5, 1]
+                      : const [0, 0.38, 0.72, 1],
+                  colors: const [
+                    Color(0x33010206),
+                    Color(0x14010206),
+                    Color(0xC7010206),
+                    Color(0xF5010206),
+                  ],
+                ),
               ),
             ),
           ),
-          const Bubbles(),
+          const Positioned.fill(child: Bubbles()),
           ResponsiveContainer(
             child: Padding(
-              padding: EdgeInsets.only(bottom: mobile ? 32 : 72),
+              padding: EdgeInsets.only(top: 32, bottom: mobile ? 32 : 72),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   rise(eyebrow, const Eyebrow(heroEyebrow)),
