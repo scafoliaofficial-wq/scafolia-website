@@ -209,7 +209,7 @@ class _Timeline extends ConsumerWidget {
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (_, _) => SizedBox(
-        height: 140,
+        height: 240,
         child: ErrorView(
           message: 'Could not load the timeline.',
           onRetry: () => ref.invalidate(leadEventsProvider(lead.id)),

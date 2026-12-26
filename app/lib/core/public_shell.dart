@@ -145,11 +145,17 @@ class PublicShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // With enlarged text the page links need more room than a small desktop
+    // window has, so those visitors get the menu button instead.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final fitsLinks =
+        context.isDesktop &&
+        MediaQuery.sizeOf(context).width >= Breakpoints.desktop * textScale;
     return Theme(
       data: publicTheme(Theme.of(context)),
       child: _FocusFromTop(
         location: location,
-        child: context.isDesktop
+        child: fitsLinks
             ? _DesktopFrame(location, child)
             : _MobileFrame(location, child),
       ),

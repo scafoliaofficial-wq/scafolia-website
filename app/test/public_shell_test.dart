@@ -4,11 +4,16 @@ import 'package:goldfish_aquarium/core/public_shell.dart';
 import 'package:goldfish_aquarium/features/admin/admin_login_page.dart';
 import 'package:goldfish_aquarium/core/router.dart';
 import 'package:goldfish_aquarium/features/catalog/catalog_page.dart';
+import 'package:goldfish_aquarium/features/cms/about_page.dart';
 import 'package:goldfish_aquarium/features/leads/callback_sheet.dart';
 import 'package:goldfish_aquarium/main.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
+
+// The test font is far wider than the site's own, so desktop tests use a wide
+// window to fit the header links.
+const desktopWidth = 1600.0;
 
 Future<void> pumpApp(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 900);
@@ -34,7 +39,7 @@ void main() {
   });
 
   testWidgets('desktop shows the top nav and navigates', (tester) async {
-    await pumpApp(tester, 1280);
+    await pumpApp(tester, desktopWidth);
     expect(find.byType(NavigationBar), findsNothing);
     for (final d in publicDestinations) {
       expect(find.widgetWithText(TextButton, d.label), findsOneWidget);
@@ -48,10 +53,19 @@ void main() {
   testWidgets('desktop Request Callback button opens the callback sheet', (
     tester,
   ) async {
-    await pumpApp(tester, 1280);
+    await pumpApp(tester, desktopWidth);
     await tester.tap(find.text('Request Callback'));
     await tester.pumpAndSettle();
     expect(find.byType(CallbackSheet), findsOneWidget);
+  });
+
+  testWidgets('enlarged text on a small desktop gets the menu button', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester, 1100);
+    expect(find.text('MENU'), findsOneWidget);
   });
 
   testWidgets('no cart anywhere; an old /cart link opens the products', (
@@ -85,7 +99,7 @@ void main() {
 
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
-    expect(find.text('About page'), findsOneWidget);
+    expect(find.byType(AboutPage), findsOneWidget);
     expect(find.text('CLOSE'), findsNothing); // menu closed after navigating
   });
 

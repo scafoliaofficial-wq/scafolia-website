@@ -206,6 +206,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<ServiceCategory>(
+            isExpanded: true,
             initialValue: _service,
             decoration: const InputDecoration(labelText: 'Service'),
             items: [

@@ -60,7 +60,7 @@ class VariantsEditor extends ConsumerWidget {
     return variants.when(
       loading: () => const SizedBox(height: 120, child: LoadingView()),
       error: (_, _) => SizedBox(
-        height: 160,
+        height: 240,
         child: ErrorView(
           message: 'Could not load variants.',
           onRetry: () => ref.invalidate(adminVariantsProvider(itemId)),

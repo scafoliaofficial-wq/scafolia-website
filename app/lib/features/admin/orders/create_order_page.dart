@@ -384,6 +384,7 @@ class _AddLineDialogState extends State<AddLineDialog> {
                 if (_item?.hasVariants == true) ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<OrderableVariant>(
+                    isExpanded: true,
                     key: const Key('line-variant'),
                     initialValue: _variant,
                     decoration: const InputDecoration(labelText: 'Variant'),

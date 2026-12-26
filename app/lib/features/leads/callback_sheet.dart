@@ -137,6 +137,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<ServiceCategory>(
+            isExpanded: true,
             initialValue: _service,
             decoration: const InputDecoration(labelText: 'Service'),
             items: [
@@ -147,6 +148,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<PreferredSlot?>(
+            isExpanded: true,
             initialValue: _slot,
             decoration: const InputDecoration(
               labelText: 'Preferred time (optional)',

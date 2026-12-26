@@ -86,7 +86,7 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
         images.when(
           loading: () => const SizedBox(height: 120, child: LoadingView()),
           error: (_, _) => SizedBox(
-            height: 160,
+            height: 240,
             child: ErrorView(
               message: 'Could not load photos.',
               onRetry: () => ref.invalidate(adminImagesProvider(widget.itemId)),

@@ -313,6 +313,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<PortfolioStyle>(
+                  isExpanded: true,
                   key: const Key('project-style'),
                   initialValue: _style,
                   decoration: const InputDecoration(labelText: 'Style'),
