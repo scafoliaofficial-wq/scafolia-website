@@ -18,17 +18,21 @@ class TransformationsSection extends ConsumerWidget {
     final items = ref.watch(transformationsProvider).value ?? const [];
     if (items.isEmpty) return const SizedBox.shrink();
     final mediaUrl = ref.watch(mediaUrlProvider);
-    final columns = context.responsive(mobile: 1, tablet: 2, desktop: 2);
+    // One pair on its own fills the row as a wide picture.
+    final single = items.length == 1 && !context.isMobile;
+    final columns = single
+        ? 1
+        : context.responsive(mobile: 1, tablet: 2, desktop: 2);
     final theme = Theme.of(context);
 
     return Column(
       key: const Key('transformations'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Transformations', style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
+        Text('Transformations', style: theme.textTheme.headlineLarge),
+        const SizedBox(height: 8),
         const Text('Drag the handle to compare before and after.'),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         LayoutBuilder(
           builder: (context, c) {
             const gap = 16.0;
@@ -46,6 +50,7 @@ class TransformationsSection extends ConsumerWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: BeforeAfterSlider(
+                            aspectRatio: single ? 2 : 4 / 3,
                             before: AppNetworkImage(
                               url: mediaUrl(t.beforePath),
                               semanticLabel: 'Before',

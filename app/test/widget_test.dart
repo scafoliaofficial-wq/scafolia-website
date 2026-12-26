@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goldfish_aquarium/core/router.dart';
@@ -15,8 +13,8 @@ import 'package:goldfish_aquarium/features/leads/contact_page.dart';
 import 'package:goldfish_aquarium/features/admin/orders/orders_page.dart';
 import 'package:goldfish_aquarium/features/admin/reviews/admin_reviews_page.dart';
 import 'package:goldfish_aquarium/features/admin/cms/cms_home_page.dart';
-import 'package:goldfish_aquarium/features/admin/theme/theme_admin_page.dart';
 import 'package:goldfish_aquarium/features/reviews/reviews_page.dart';
+import 'package:goldfish_aquarium/features/theme/build_theme.dart';
 import 'package:goldfish_aquarium/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,9 +85,6 @@ void main() {
     router.go('/admin/cms');
     await tester.pumpAndSettle();
     expect(find.byType(CmsHomePage), findsOneWidget);
-    router.go('/admin/theme');
-    await tester.pumpAndSettle();
-    expect(find.byType(ThemeAdminPage), findsOneWidget);
     router.go('/admin/inventory');
     await tester.pumpAndSettle();
     expect(find.byType(InventoryPage), findsOneWidget);
@@ -101,24 +96,16 @@ void main() {
     expect(find.byType(ContactPage), findsOneWidget);
   });
 
-  testWidgets('theme repaints when the database row changes', (tester) async {
-    final changes = StreamController<Map<String, dynamic>>();
-    addTearDown(changes.close);
-
+  testWidgets('the site uses the theme set in code', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: fakeBackendOverrides(changes: changes),
+        overrides: fakeBackendOverrides(),
         child: const GoldfishApp(),
       ),
     );
     await tester.pumpAndSettle();
-
-    Color primary() =>
-        Theme.of(tester.element(find.byType(HomePage))).colorScheme.primary;
-    expect(primary().toARGB32(), 0xFF0284C7);
-
-    changes.add(themeRow(name: 'Koi', primary: '#DC2626'));
-    await tester.pumpAndSettle();
-    expect(primary().toARGB32(), 0xFFDC2626);
+    final theme = Theme.of(tester.element(find.byType(HomePage)));
+    expect(theme.colorScheme.primary, SiteColors.primary);
+    expect(theme.scaffoldBackgroundColor, SiteColors.background);
   });
 }

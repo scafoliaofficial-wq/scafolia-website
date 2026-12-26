@@ -84,7 +84,7 @@ void main() {
     () async {
       final g = State().gate;
       expect(await go(g, '/admin'), isNull);
-      expect(await go(g, '/admin/theme'), isNull);
+      expect(await go(g, '/admin/cms'), isNull);
       expect(await go(g, '/admin/mfa'), '/admin');
       expect(await go(g, '/admin/mfa/enroll'), '/admin');
     },

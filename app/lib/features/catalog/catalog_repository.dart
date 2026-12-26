@@ -40,12 +40,19 @@ class ItemDetail {
 
 /// An item in the list, with the path of its main image (if it has one).
 class CatalogListEntry {
-  const CatalogListEntry({required this.item, this.imagePath});
+  const CatalogListEntry({
+    required this.item,
+    this.imagePath,
+    this.variants = const [],
+  });
 
   final CatalogItem item;
 
   /// Path inside the `public-media` bucket.
   final String? imagePath;
+
+  /// Sizes, for the "From ₹X" price on the card.
+  final List<Variant> variants;
 }
 
 /// Raw row access. Faked in tests.
@@ -67,6 +74,9 @@ abstract class CatalogSource {
 
   /// Images for many items at once (one query), in any order.
   Future<List<Map<String, dynamic>>> imagesForItems(List<String> itemIds);
+
+  /// Variants for many items at once (one query), in any order.
+  Future<List<Map<String, dynamic>>> variantsForItems(List<String> itemIds);
 }
 
 /// Reads only the public views (`catalog_public`, `variants_public`), which
@@ -124,6 +134,12 @@ class SupabaseCatalogSource implements CatalogSource {
       itemIds.isEmpty
       ? Future.value(const [])
       : _client.from('item_images').select().inFilter('item_id', itemIds);
+
+  @override
+  Future<List<Map<String, dynamic>>> variantsForItems(List<String> itemIds) =>
+      itemIds.isEmpty
+      ? Future.value(const [])
+      : _client.from('variants_public').select().inFilter('item_id', itemIds);
 }
 
 final _uuid = RegExp(
@@ -161,21 +177,30 @@ class CatalogRepository {
     return rows.map(CatalogItem.fromJson).toList();
   }
 
-  /// Items plus each one's main image path, using a single extra query.
+  /// Items plus each one's main image path and variants, using one extra
+  /// query for each.
   /// The main image is the one flagged primary, else the first by sort order.
   Future<List<CatalogListEntry>> listing([
     CatalogFilter filter = const CatalogFilter(),
-  ]) async => _withImages(await items(filter));
+  ]) async => _withDetails(await items(filter));
 
   /// The newest [limit] items, for the home page.
   Future<List<CatalogListEntry>> featured({int limit = 8}) async {
     final rows = await _source.items(limit: limit, newestFirst: true);
-    return _withImages(rows.map(CatalogItem.fromJson).toList());
+    return _withDetails(rows.map(CatalogItem.fromJson).toList());
   }
 
-  Future<List<CatalogListEntry>> _withImages(List<CatalogItem> items) async {
+  Future<List<CatalogListEntry>> _withDetails(List<CatalogItem> items) async {
     if (items.isEmpty) return const [];
-    final rows = await _source.imagesForItems([for (final i in items) i.id]);
+    final ids = [for (final i in items) i.id];
+    final [rows, variantRows] = await Future.wait([
+      _source.imagesForItems(ids),
+      _source.variantsForItems(ids),
+    ]);
+    final variants = <String, List<Variant>>{};
+    for (final v in variantRows.map(Variant.fromJson)) {
+      (variants[v.itemId] ??= []).add(v);
+    }
     final best = <String, ItemImage>{};
     for (final img in rows.map(ItemImage.fromJson)) {
       final cur = best[img.itemId];
@@ -183,7 +208,11 @@ class CatalogRepository {
     }
     return [
       for (final i in items)
-        CatalogListEntry(item: i, imagePath: best[i.id]?.path),
+        CatalogListEntry(
+          item: i,
+          imagePath: best[i.id]?.path,
+          variants: variants[i.id] ?? const [],
+        ),
     ];
   }
 

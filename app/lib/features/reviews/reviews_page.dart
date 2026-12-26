@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/responsive.dart';
+import '../../core/site_info.dart';
 import '../../shared/state_views.dart';
+import '../site/page_layout.dart';
 import 'review_models.dart';
 import 'review_form.dart';
 import 'review_repository.dart';
@@ -48,47 +50,38 @@ class _ReviewList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final columns = context.responsive(mobile: 1, tablet: 2, desktop: 3);
-    return SingleChildScrollView(
-      child: ResponsiveContainer(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Customer reviews',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () => showReviewForm(context),
-                    child: const Text('Write a review'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _Summary(reviews),
-              const SizedBox(height: 20),
-              LayoutBuilder(
-                builder: (context, c) {
-                  const gap = 16.0;
-                  final width = (c.maxWidth - gap * (columns - 1)) / columns;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      for (final r in reviews)
-                        SizedBox(width: width, child: ReviewCard(r)),
-                    ],
-                  );
-                },
-              ),
-            ],
+    return PublicPage(
+      header: const PageHeader(
+        eyebrow: 'Reviews',
+        title: 'Customer reviews',
+        image: SiteInfo.plantsPhoto,
+        alignment: Alignment(0, 0.05),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 24,
+              runSpacing: 16,
+              children: [
+                _Summary(reviews),
+                FilledButton(
+                  onPressed: () => showReviewForm(context),
+                  child: const Text('Write a review'),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 28),
+          EqualHeightGrid(
+            columns: columns,
+            children: [for (final r in reviews) ReviewCard(r)],
+          ),
+        ],
       ),
     );
   }
@@ -114,6 +107,7 @@ class _Summary extends StatelessWidget {
     final count = real.length;
     return Row(
       key: const Key('reviews-summary'),
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           avg.toStringAsFixed(1),
@@ -129,33 +123,51 @@ class _Summary extends StatelessWidget {
 }
 
 class ReviewCard extends StatelessWidget {
-  const ReviewCard(this.review, {super.key});
+  const ReviewCard(this.review, {super.key, this.maxLines});
   final Review review;
+
+  /// Shortens long comments, for fixed-height places such as the carousel.
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                StarRating(rating: review.rating.toDouble()),
-                const Spacer(),
-                if (review.isSample) const SampleLabel(text: 'Sample review'),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  StarRating(rating: review.rating.toDouble()),
+                  if (review.isSample) const SampleLabel(text: 'Sample review'),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(review.comment),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
+            Text(
+              review.comment,
+              maxLines: maxLines,
+              overflow: maxLines == null ? null : TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+            ),
+            const SizedBox(height: 16),
             Text(review.clientName, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 2),
             Text(
               '${review.locationCity} · ${review.serviceTag} · '
               '${DateFormat.yMMM().format(review.createdAt)}',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

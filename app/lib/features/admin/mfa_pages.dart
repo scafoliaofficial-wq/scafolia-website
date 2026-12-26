@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/state_views.dart';
-import '../cart/url_opener.dart';
+import '../../shared/url_opener.dart';
 import 'mfa_repository.dart';
 
 /// Shared "enter the 6-digit code" box with a submit button.
@@ -217,7 +217,7 @@ class MfaChallengePage extends ConsumerStatefulWidget {
 
 class _MfaChallengePageState extends ConsumerState<MfaChallengePage> {
   // Looked up once. Creating it inside build would restart the lookup on every
-  // rebuild (for example a live theme change) and wipe a half-typed code.
+  // rebuild and wipe a half-typed code.
   late final Future<String?> _factorId = ref
       .read(mfaRepositoryProvider)
       .verifiedFactorId();

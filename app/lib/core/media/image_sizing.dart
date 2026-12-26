@@ -32,10 +32,11 @@ ImageSize fitWithin(int width, int height, int maxDimension) {
   return ImageSize(scaled(width), scaled(height));
 }
 
-/// File extension (without dot) for an encoded image MIME type.
+/// File extension (without dot) for an uploaded file's MIME type.
 String extensionForMime(String mimeType) => switch (mimeType) {
   'image/webp' => 'webp',
   'image/jpeg' => 'jpg',
   'image/png' => 'png',
+  'video/mp4' => 'mp4',
   _ => throw ArgumentError.value(mimeType, 'mimeType', 'unsupported'),
 };

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../../../shared/state_views.dart';
-import '../../cart/url_opener.dart';
+import '../../../shared/url_opener.dart';
 import '../analytics/forecast_repository.dart';
 import '../dashboard/dashboard_repository.dart';
 import '../inventory/admin_inventory_repository.dart';

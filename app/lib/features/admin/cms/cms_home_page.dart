@@ -13,6 +13,12 @@ class CmsSection {
 /// Sections listed on `/admin/cms`, in order.
 const cmsSections = <CmsSection>[
   CmsSection(
+    'Home page video',
+    'The tank video beside "What we create"',
+    '/admin/cms/home-video',
+    Icons.smart_display_outlined,
+  ),
+  CmsSection(
     'About page',
     'Founder profile, milestones and press highlights',
     '/admin/cms/about',

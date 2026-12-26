@@ -56,7 +56,9 @@ class ResponsiveContainer extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),
-          child: child,
+          // Full width, so narrow content starts at the left gutter instead
+          // of floating in the middle.
+          child: SizedBox(width: double.infinity, child: child),
         ),
       ),
     );

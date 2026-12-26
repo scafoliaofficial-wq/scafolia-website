@@ -42,7 +42,7 @@ void main() {
       expect(metaForPath('/catalog').fullTitle, 'Catalog | $siteName');
     });
 
-    test('admin pages, the cart and unknown paths are noindex', () {
+    test('admin pages, the old cart link and unknown paths are noindex', () {
       for (final p in [
         '/admin',
         '/admin/inventory',

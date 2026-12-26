@@ -1,4 +1,4 @@
-import '../../cart/customer_validation.dart';
+import '../../../shared/customer_validation.dart';
 
 /// One size / pack option that can go on an order.
 class OrderableVariant {

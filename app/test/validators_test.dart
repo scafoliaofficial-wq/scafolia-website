@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:goldfish_aquarium/features/cart/customer_validation.dart';
+import 'package:goldfish_aquarium/shared/customer_validation.dart';
 
 void main() {
   group('validateCustomerName', () {

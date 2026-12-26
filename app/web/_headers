@@ -19,3 +19,6 @@
 
 /canvaskit/*
   Cache-Control: public, max-age=86400
+
+/brand/gallery/*
+  Cache-Control: public, max-age=604800

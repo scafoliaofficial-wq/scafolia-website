@@ -7,8 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/env.dart';
 import 'core/router.dart';
 import 'features/theme/build_theme.dart';
-import 'features/theme/theme_config.dart';
-import 'features/theme/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,16 +23,16 @@ Future<void> main() async {
   runApp(const ProviderScope(child: GoldfishApp()));
 }
 
+final _theme = buildSiteTheme();
+
 class GoldfishApp extends ConsumerWidget {
   const GoldfishApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Fallback palette until the first load; the last good theme on errors.
-    final config = ref.watch(themeConfigProvider).value ?? ThemeConfig.fallback;
     return MaterialApp.router(
       title: 'ScaFolia',
-      theme: buildThemeDataSafe(config),
+      theme: _theme,
       routerConfig: ref.watch(routerProvider),
     );
   }

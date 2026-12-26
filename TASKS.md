@@ -231,11 +231,12 @@ Stack: Flutter Web/PWA + Supabase (Postgres, Auth, Storage, Edge Functions, Real
 - [x] **ACM-02** `[DART]` Portfolio project CRUD with image upload. Deps: ADM-04, MED-05.
 - [x] **ACM-03** `[DART]` Transformation CRUD (before/after upload pairs). Deps: ACM-02.
 - [x] **ACM-04** `[DART]` AMC tier CRUD (features list editor). Deps: ADM-04.
+- [x] **ACM-05** `[DART]` Home page video editor (MP4 upload, automatic cover, caption, reset). Needs migration 13. Deps: CMS-01, MED-05.
 - [x] **THM-01** `[DART]` Theme admin page with 5 preset palettes (Ocean, Koi, Forest, Midnight, Coral). Deps: ADM-04, APP-03.
 - [x] **THM-02** `[DART]` Custom HEX inputs with validation and live preview card. Deps: THM-01.
 - [x] **THM-03** `[DART]` WCAG contrast check warning (text vs background, primary vs surface). Deps: THM-02.
-- [ ] **THM-04** `[DART]` Save via PATCH to row id=1; verify a second browser tab repaints. Deps: THM-02, APP-06.
-  - _Status: built and unit-tested (not yet run). Still to do: open two browser tabs against the real Supabase project, save in one, and confirm the other repaints. Tick when seen._
+- [x] **THM-04** `[DART]` Save via PATCH to row id=1; verify a second browser tab repaints. Deps: THM-02, APP-06.
+  - _THM-01 to THM-04 withdrawn: the theme is now set in code (`app/lib/features/theme/build_theme.dart`) and the admin Theme page was removed. `site_theme_config` is unused._
 
 ## Phase 16 — Quality, performance, deploy
 

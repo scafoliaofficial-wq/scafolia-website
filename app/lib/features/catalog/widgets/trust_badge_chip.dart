@@ -11,8 +11,8 @@ IconData trustBadgeIcon(String label) {
   return Icons.verified_outlined;
 }
 
-/// Pill for a quality/provenance label such as "Captive-Bred". Uses the brand
-/// theme, so it follows the admin's chosen colors.
+/// Pill for a quality/provenance label such as "Captive-Bred". A quiet gold
+/// outline, so it supports the name and price instead of outshouting them.
 class TrustBadgeChip extends StatelessWidget {
   const TrustBadgeChip({super.key, required this.label});
 
@@ -24,24 +24,21 @@ class TrustBadgeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: scheme.primaryContainer,
+        color: scheme.primary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.40)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            trustBadgeIcon(label),
-            size: 14,
-            color: scheme.onPrimaryContainer,
-          ),
+          Icon(trustBadgeIcon(label), size: 14, color: scheme.primaryContainer),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: scheme.onPrimaryContainer,
+                color: scheme.primaryContainer,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

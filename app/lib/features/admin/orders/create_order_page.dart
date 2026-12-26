@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
-import '../../cart/customer_validation.dart';
+import '../../../shared/customer_validation.dart';
 import '../dashboard/dashboard_repository.dart';
 import 'order_models.dart';
 import 'orders_repository.dart';

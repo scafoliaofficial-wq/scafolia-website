@@ -4,7 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/responsive.dart';
-import '../cart/customer_validation.dart';
+import '../../core/site_info.dart';
+import '../../shared/customer_validation.dart';
+import '../../shared/motion.dart';
+import '../../shared/url_opener.dart';
+import '../site/page_layout.dart';
+import '../site/site_footer.dart';
+import '../whatsapp/open_chat.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
 
@@ -114,16 +120,34 @@ class _ContactPageState extends ConsumerState<ContactPage> {
 
   @override
   Widget build(BuildContext context) {
+    final main = _sent ? _success(context) : _form(context);
     return Material(
       type: MaterialType.transparency,
-      child: SingleChildScrollView(
-        child: ResponsiveContainer(
-          maxWidth: 640,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: _sent ? _success(context) : _form(context),
-          ),
+      child: PublicPage(
+        header: const PageHeader(
+          eyebrow: 'Contact us',
+          title: 'Let’s talk about your tank',
+          intro:
+              'Tell us what you have in mind, or ask us anything about '
+              'keeping one.',
         ),
+        child: context.isDesktop
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 7, child: main),
+                  const SizedBox(width: 72),
+                  const Expanded(flex: 4, child: _ContactDetails()),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  main,
+                  const SizedBox(height: 56),
+                  const _ContactDetails(),
+                ],
+              ),
       ),
     );
   }
@@ -155,8 +179,6 @@ class _ContactPageState extends ConsumerState<ContactPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Contact us', style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
           TextFormField(
             controller: _name,
             decoration: const InputDecoration(labelText: 'Name'),
@@ -164,7 +186,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             autofillHints: const [AutofillHints.name],
             validator: validateCustomerName,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _phone,
             decoration: const InputDecoration(labelText: 'Phone / WhatsApp'),
@@ -173,7 +195,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             autofillHints: const [AutofillHints.telephoneNumber],
             validator: validateCustomerPhone,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _email,
             decoration: const InputDecoration(labelText: 'Email (optional)'),
@@ -182,7 +204,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             autofillHints: const [AutofillHints.email],
             validator: _validateEmail,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           DropdownButtonFormField<ServiceCategory>(
             initialValue: _service,
             decoration: const InputDecoration(labelText: 'Service'),
@@ -192,10 +214,13 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             ],
             onChanged: (v) => setState(() => _service = v ?? _service),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _message,
-            decoration: const InputDecoration(labelText: 'Message (optional)'),
+            decoration: const InputDecoration(
+              labelText: 'Message (optional)',
+              alignLabelWithHint: true,
+            ),
             minLines: 4,
             maxLines: 8,
             validator: _validateMessage,
@@ -230,6 +255,61 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Other ways to reach the shop, and what follows an enquiry.
+class _ContactDetails extends ConsumerWidget {
+  const _ContactDetails();
+
+  static const _next = [
+    'We reply on the number you leave us.',
+    'We talk through your space, sizes and upkeep.',
+    'You get a layout idea and a clear quote.',
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Prefer to chat?', style: t.headlineSmall),
+        const SizedBox(height: 8),
+        ArrowLink(
+          label: 'WhatsApp ${SiteInfo.phoneDisplay}',
+          onPressed: () => openWhatsAppChat(context, ref, planGreeting),
+        ),
+        ArrowLink(
+          label: 'See our tanks on Instagram',
+          onPressed: () =>
+              ref.read(urlOpenerProvider)(Uri.parse(SiteInfo.instagramUrl)),
+        ),
+        const SizedBox(height: 32),
+        Text('What happens next', style: t.headlineSmall),
+        const SizedBox(height: 16),
+        for (final (i, text) in _next.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: Text(
+                    '${i + 1}',
+                    style: t.titleMedium?.copyWith(color: scheme.primary),
+                  ),
+                ),
+                Expanded(
+                  child: Text(text, style: t.bodyLarge?.copyWith(height: 1.5)),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

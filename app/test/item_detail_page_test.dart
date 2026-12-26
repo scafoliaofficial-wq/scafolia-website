@@ -80,9 +80,11 @@ void main() {
     expect(find.text('₹450'), findsOneWidget);
     expect(find.text('Only a few left'), findsOneWidget);
     expect(find.textContaining('bright red hood'), findsOneWidget);
-    expect(find.text('Live fish'), findsOneWidget);
+    expect(find.text('Livestock'), findsOneWidget);
     expect(find.text('GF-1'), findsOneWidget);
     expect(find.text('1 fish'), findsOneWidget);
+    // Display only: nothing to buy or add.
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('first available variant is preselected and its price shown', (
@@ -179,6 +181,10 @@ void main() {
       packSpec: '',
       stockStatus: StockStatus.inStock,
     );
-    expect(specRows(item), [('Type', 'Live fish')]);
+    expect(specRows(item), [('Type', 'Livestock')]);
+    // Plants are stored as livestock too, so the category name wins.
+    expect(specRows(item, category: 'Aquatic Plants'), [
+      ('Category', 'Aquatic Plants'),
+    ]);
   });
 }

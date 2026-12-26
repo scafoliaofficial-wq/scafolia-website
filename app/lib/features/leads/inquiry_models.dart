@@ -26,7 +26,7 @@ enum PreferredSlot {
   String get label => dbValue;
 }
 
-/// Where the lead came from. (`order` leads are created by the cart instead.)
+/// Where the lead came from. (Older `order` leads came from the cart the site used to have.)
 enum InquirySource { inquiry, callback }
 
 /// What the visitor typed into an inquiry or callback form.

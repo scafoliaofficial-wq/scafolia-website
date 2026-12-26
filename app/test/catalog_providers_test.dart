@@ -59,6 +59,10 @@ class CountingSource implements CatalogSource {
   @override
   Future<List<Map<String, dynamic>>> imagesForItems(List<String> ids) async =>
       [];
+
+  @override
+  Future<List<Map<String, dynamic>>> variantsForItems(List<String> ids) async =>
+      const [];
 }
 
 ProviderContainer make(CountingSource src) {

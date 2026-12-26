@@ -3,7 +3,7 @@ import '../../shared/form_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../cart/customer_validation.dart';
+import '../../shared/customer_validation.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
 

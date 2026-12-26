@@ -21,7 +21,7 @@ The site was filled with sample content so it looks complete during review. Ever
 ## 2. WhatsApp number
 - [ ] The release build uses the real number: `--dart-define=WHATSAPP_NUMBER=<digits with country code, no + or spaces>`, e.g. `919876543210`.
 - [ ] It is not the sample number from docs or `.env` files. Search the repo for it: `grep -rn "9876543210" .`
-- [ ] On the live site, click the floating WhatsApp button and a cart "Order via WhatsApp" link. Confirm the chat opens to **your** number with the pre-filled message.
+- [ ] On the live site, click the floating WhatsApp button. Confirm the chat opens to **your** number with the pre-filled message.
 
 ## 3. Admin user
 - [ ] Exactly one admin exists (`docs/admin-setup.md`). Check in the SQL Editor:

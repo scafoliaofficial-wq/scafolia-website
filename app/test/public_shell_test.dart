@@ -29,7 +29,7 @@ void main() {
       expect(destinationIndexFor('/', publicDestinations), 0);
       expect(destinationIndexFor('/catalog/abc', publicDestinations), 1);
       expect(destinationIndexFor('/catalogue', publicDestinations), -1);
-      expect(destinationIndexFor('/contact', publicDestinations), 6);
+      expect(destinationIndexFor('/contact', publicDestinations), 7);
     });
   });
 
@@ -52,6 +52,19 @@ void main() {
     await tester.tap(find.text('Request Callback'));
     await tester.pumpAndSettle();
     expect(find.byType(CallbackSheet), findsOneWidget);
+  });
+
+  testWidgets('no cart anywhere; an old /cart link opens the products', (
+    tester,
+  ) async {
+    await pumpApp(tester, 400);
+    expect(find.byIcon(Icons.shopping_cart_outlined), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GoldfishApp)),
+    );
+    container.read(routerProvider).go('/cart');
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogPage), findsOneWidget);
   });
 
   testWidgets('mobile has a website header, no bottom tab bar', (tester) async {

@@ -8,7 +8,7 @@ import 'meta_applier_stub.dart'
 const siteName = 'ScaFolia';
 const _defaultDescription =
     'Aquascaping, paludariums and terrariums. '
-    'Order directly on WhatsApp.';
+    'Plants, fish and supplies.';
 
 /// What the browser tab and search engines should show for a page.
 class PageMeta {
@@ -80,7 +80,7 @@ PageMeta metaForPath(String path) {
         title: 'Catalog',
         description:
             'Browse goldfish, fish food, tanks and aquarium supplies. '
-            'See what is in stock and order on WhatsApp.',
+            'See prices and what is in stock.',
       );
     case '/portfolio':
       return const PageMeta(
@@ -88,6 +88,13 @@ PageMeta metaForPath(String path) {
         description:
             'Custom aquarium builds: Iwagumi, Dutch, goldfish biotope and '
             'marine reef tanks we have set up for clients.',
+      );
+    case '/gallery':
+      return const PageMeta(
+        title: 'Gallery',
+        description:
+            'Photos and videos of planted aquariums, fish, aquatic plants and '
+            'terrariums by ScaFolia.',
       );
     case '/amc':
       return const PageMeta(
@@ -116,8 +123,6 @@ PageMeta metaForPath(String path) {
             'Ask a question or request a quote for a custom aquarium. '
             'We reply on phone or WhatsApp.',
       );
-    case '/cart':
-      return const PageMeta(title: 'Your cart', noindex: true);
   }
   if (p.startsWith('/catalog/')) return const PageMeta(title: 'Catalog item');
   return const PageMeta(title: 'Page not found', noindex: true);

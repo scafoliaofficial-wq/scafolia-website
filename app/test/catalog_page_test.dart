@@ -80,6 +80,27 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Food'), findsOneWidget);
   });
 
+  testWidgets('a card shows the lowest size price, as the item page does', (
+    tester,
+  ) async {
+    Map<String, dynamic> size(String id, int price) => {
+      'id': id,
+      'item_id': '1',
+      'label': id,
+      'price': price,
+      'stock_status': 'in_stock',
+    };
+    final src = FakeCatalogSource(
+      itemRows: [
+        {...row('1', 'Tetra'), 'base_price': null},
+      ],
+      variantRowsForList: [size('Pack of 12', 780), size('Pack of 6', 420)],
+    );
+    await pumpPage(tester, src);
+    expect(find.text('From ₹420'), findsOneWidget);
+    expect(find.text('Price on Request'), findsNothing);
+  });
+
   testWidgets('picking a category filters the query', (tester) async {
     final src = FakeCatalogSource(
       categoryRows: categories,

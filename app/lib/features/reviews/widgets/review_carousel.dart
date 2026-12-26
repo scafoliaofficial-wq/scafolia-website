@@ -11,18 +11,10 @@ class ReviewCarousel extends StatefulWidget {
     super.key,
     required this.reviews,
     this.viewportFraction = 0.9,
-    this.height = 190,
-    this.itemBuilder,
   });
 
   final List<Review> reviews;
   final double viewportFraction;
-
-  /// Height of the swipeable row.
-  final double height;
-
-  /// Draws one review; a [ReviewCard] when not given.
-  final Widget Function(BuildContext context, Review review)? itemBuilder;
 
   @override
   State<ReviewCarousel> createState() => _ReviewCarouselState();
@@ -81,7 +73,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
             return KeyEventResult.handled;
           }
           if (event.logicalKey == LogicalKeyboardKey.arrowRight &&
-              _page < n - 1) {
+              _page < _lastPage) {
             _go(_page + 1);
             return KeyEventResult.handled;
           }
@@ -92,29 +84,36 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
     );
   }
 
+  /// The furthest page the row can scroll to: several cards may show at once.
+  int get _lastPage => (widget.reviews.length - 1 / widget.viewportFraction)
+      .round()
+      .clamp(0, widget.reviews.length);
+
   Widget _body(BuildContext context, int n, ColorScheme scheme) {
+    final last = _lastPage;
     return Column(
       children: [
         SizedBox(
-          height: widget.height,
+          height: 250,
           child: PageView.builder(
             key: const Key('review-carousel'),
             controller: _controller,
+            // The first card starts at the left edge, in line with the page.
+            padEnds: false,
             itemCount: n,
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (context, i) => Semantics(
               container: true,
               label: 'Review ${i + 1} of $n',
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child:
-                    widget.itemBuilder?.call(context, widget.reviews[i]) ??
-                    ReviewCard(widget.reviews[i]),
+                padding: const EdgeInsets.only(right: 16),
+                child: ReviewCard(widget.reviews[i], maxLines: 4),
               ),
             ),
           ),
         ),
-        if (n > 1)
+        if (last > 0) ...[
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -124,7 +123,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
                 onPressed: _page > 0 ? () => _go(_page - 1) : null,
               ),
               // The dots only repeat what "Review x of n" already says.
-              for (var i = 0; i < n; i++)
+              for (var i = 0; i <= last; i++)
                 ExcludeSemantics(
                   child: Container(
                     width: 8,
@@ -141,10 +140,11 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
               IconButton(
                 tooltip: 'Next review',
                 icon: const Icon(Icons.chevron_right),
-                onPressed: _page < n - 1 ? () => _go(_page + 1) : null,
+                onPressed: _page < last ? () => _go(_page + 1) : null,
               ),
             ],
           ),
+        ],
       ],
     );
   }

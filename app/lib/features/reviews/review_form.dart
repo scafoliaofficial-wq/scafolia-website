@@ -3,7 +3,7 @@ import '../../shared/form_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../cart/customer_validation.dart';
+import '../../shared/customer_validation.dart';
 import '../leads/inquiry_models.dart'
     show ServiceCategory, TooManyRequestsException;
 import 'review_models.dart';
