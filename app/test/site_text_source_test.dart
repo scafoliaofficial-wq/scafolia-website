@@ -20,7 +20,7 @@ void main() {
   test('every key in the code exists, and every entry is used', () {
     final source = publicSources().values.join('\n');
     final literals = RegExp(
-      r"'([a-z0-9_]+(?:\.[a-z0-9_$]+(?:\{[^}]*\})?[a-z0-9_]*)+)'",
+      r"'([a-z0-9_]+(?:\.(?:[a-z0-9_]|\$\{[^}]*\}|\$[a-zA-Z_]+)+)+)'",
     ).allMatches(source).map((m) => m[1]!).toSet();
     final used = <String>{};
     for (final l in literals) {
