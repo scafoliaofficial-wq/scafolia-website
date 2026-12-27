@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/app_network_image.dart';
+import '../../../core/text/site_text.dart';
 
 class CarouselImage {
   const CarouselImage({required this.url, this.alt});
@@ -75,7 +76,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
               top: 8,
               right: 8,
               child: IconButton(
-                tooltip: 'Close',
+                tooltip: tx('a11y.close_zoom'),
                 color: Colors.white,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.of(context).pop(),
@@ -135,7 +136,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 onPageChanged: (p) => setState(() => _page = p),
                 itemBuilder: (context, i) => Semantics(
                   button: true,
-                  hint: 'Opens a larger view',
+                  hint: tx('a11y.zoom'),
                   // An InkWell is focusable and answers Enter / Space, so the
                   // zoom works from the keyboard as well as by tapping.
                   child: InkWell(
@@ -155,7 +156,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                   alignment: Alignment.centerLeft,
                   child: _NavButton(
                     icon: Icons.chevron_left,
-                    tooltip: 'Previous image',
+                    tooltip: tx('a11y.previous_image'),
                     onPressed: () => _go(_page - 1),
                   ),
                 ),
@@ -164,7 +165,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                   alignment: Alignment.centerRight,
                   child: _NavButton(
                     icon: Icons.chevron_right,
-                    tooltip: 'Next image',
+                    tooltip: tx('a11y.next_image'),
                     onPressed: () => _go(_page + 1),
                   ),
                 ),
@@ -173,7 +174,10 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 right: 0,
                 bottom: 8,
                 child: Semantics(
-                  label: 'Image ${_page + 1} of ${images.length}',
+                  label: tx('a11y.image_position', {
+                    'number': _page + 1,
+                    'total': images.length,
+                  }),
                   excludeSemantics: true,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/text/site_text.dart';
+
 /// Read-only star row. [rating] may be fractional (4.5 shows a half star).
 class StarRating extends StatelessWidget {
   const StarRating({
@@ -18,7 +20,7 @@ class StarRating extends StatelessWidget {
     final c = color ?? Theme.of(context).colorScheme.tertiary;
     final r = rating.clamp(0, 5).toDouble();
     return Semantics(
-      label: 'Rated ${_fmt(r)} out of 5',
+      label: tx('a11y.rated', {'rating': _fmt(r)}),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -59,15 +61,17 @@ class StarRatingInput extends StatelessWidget {
     final c = Theme.of(context).colorScheme.tertiary;
     return Semantics(
       container: true,
-      label: 'Rating',
-      value: value == 0 ? 'Not chosen yet' : '$value out of 5',
+      label: tx('a11y.rating'),
+      value: value == 0
+          ? tx('a11y.rating_none')
+          : tx('a11y.rating_value', {'rating': value}),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 1; i <= 5; i++)
             IconButton(
               key: Key('star-$i'),
-              tooltip: '$i star${i == 1 ? '' : 's'}',
+              tooltip: tx(i == 1 ? 'a11y.star' : 'a11y.stars', {'count': i}),
               iconSize: size,
               color: c,
               isSelected: value == i,

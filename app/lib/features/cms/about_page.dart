@@ -12,6 +12,7 @@ import 'cms_models.dart';
 import 'cms_repository.dart';
 import '../site/page_layout.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// About / Founder page: bio, credentials, milestone counters and press.
 /// Each section loads on its own; one that fails or is empty is simply hidden.
@@ -36,23 +37,20 @@ class AboutPage extends ConsumerWidget {
     } else if (f == null && m.isEmpty && p.isEmpty) {
       body = founder.hasError && milestones.hasError && press.hasError
           ? ErrorView(
-              message: 'Could not load this page.',
+              message: tx('about.error'),
               onRetry: () {
                 ref.invalidate(founderProvider);
                 ref.invalidate(milestonesProvider);
                 ref.invalidate(pressProvider);
               },
             )
-          : const EmptyView(
-              message: 'Our story is coming soon.',
-              icon: Icons.info_outline,
-            );
+          : EmptyView(message: tx('about.empty'), icon: Icons.info_outline);
     } else {
       body = PublicPage(
         callToAction: true,
-        header: const PageHeader(
-          eyebrow: 'About us',
-          title: 'Nature, design, harmony.',
+        header: PageHeader(
+          eyebrow: tx('about.eyebrow'),
+          title: tx('about.title'),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,12 +81,14 @@ class _FounderSection extends ConsumerWidget {
           ? AppNetworkImage(
               url: siteAssetUrl(SiteInfo.plantsPhoto),
               aspectRatio: 4 / 5,
-              semanticLabel: 'Red stem plants and moss in a planted aquarium',
+              semanticLabel: tx('a11y.about_photo'),
             )
           : AppNetworkImage(
               url: ref.watch(mediaUrlProvider)(path),
               aspectRatio: 1,
-              semanticLabel: founder.name.isEmpty ? 'Founder' : founder.name,
+              semanticLabel: founder.name.isEmpty
+                  ? tx('a11y.founder')
+                  : founder.name,
             ),
     );
     final text = Column(
@@ -114,7 +114,7 @@ class _FounderSection extends ConsumerWidget {
         ],
         if ((founder.credentials ?? '').isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Credentials', style: theme.textTheme.titleSmall),
+          Text(tx('about.credentials'), style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(founder.credentials!),
         ],
@@ -171,7 +171,7 @@ class _Milestones extends StatelessWidget {
                     Text(m.label, textAlign: TextAlign.center),
                     if (m.isSample) ...[
                       const SizedBox(height: 6),
-                      const SampleLabel(text: 'Sample figure'),
+                      SampleLabel(text: tx('sample.figure')),
                     ],
                   ],
                 ),
@@ -193,7 +193,7 @@ class _Press extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('In the press', style: theme.textTheme.titleLarge),
+        Text(tx('about.press'), style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         for (final p in items)
           ListTile(

@@ -71,7 +71,7 @@ class HomeVideoAdminPage extends ConsumerWidget {
                   loading: () =>
                       const SizedBox(height: 200, child: LoadingView()),
                   error: (_, _) => SizedBox(
-                    height: 200,
+                    height: 240,
                     child: ErrorView(
                       message: 'Could not load the video settings.',
                       onRetry: () => ref.invalidate(adminHomeVideoProvider),

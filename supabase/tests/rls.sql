@@ -63,6 +63,23 @@ begin
   end;
   assert denied, 'anon must NOT change the home video';
 
+  -- top of the home page: visitors read it, never change it
+  select count(*) into n from public.home_hero;
+  assert n = 1, 'anon must read the home hero row';
+  denied := false;
+  begin update public.home_hero set wide_image = null;
+  exception when insufficient_privilege then denied := true; end;
+  assert denied, 'anon must NOT change the home hero';
+
+  -- website text: visitors read it, never change it
+  perform 1 from public.site_text limit 1;
+  denied := false;
+  begin
+    insert into public.site_text (key, value) values ('home.hero.title', 'hacked');
+  exception when insufficient_privilege then denied := true;
+  end;
+  assert denied, 'anon must NOT change the website text';
+
   -- 5. anon cannot read admin-only tables / views
   denied := false;
   begin
@@ -73,6 +90,21 @@ begin
 
   select count(*) into n from public.orders;
   assert n = 0, 'anon must not read orders';
+
+  -- quotations and saved clients are the admin's alone
+  declare t text;
+  begin
+    foreach t in array array['clients', 'quotations', 'quotation_items', 'quotation_settings'] loop
+      denied := false;
+      begin execute format('select 1 from public.%I limit 1', t);
+      exception when insufficient_privilege then denied := true; end;
+      assert denied, format('anon must not read %s', t);
+    end loop;
+    denied := false;
+    begin perform public.save_quotation(null, '{}', '[]');
+    exception when insufficient_privilege then denied := true; end;
+    assert denied, 'anon must not save quotations';
+  end;
   select count(*) into n from public.admin_users;
   assert n = 0, 'anon must not read admin_users';
 
@@ -101,6 +133,14 @@ begin
   -- 7. anon can insert a valid inquiry
   insert into public.client_inquiries (name, phone, service_category, source)
   values ('Visitor', '+919876543210', 'General', 'callback');
+
+  insert into public.client_inquiries (name, phone, source)
+  values ('Visitor form', '+919876543219', 'visitor');
+  denied := false;
+  begin insert into public.client_inquiries (name, phone, source)
+    values ('Odd', '+919876543218', 'other');
+  exception when check_violation then denied := true; end;
+  assert denied, 'unknown lead sources are rejected';
 
   -- 8. anon cannot insert an inquiry with a non-default status
   denied := false;
@@ -197,6 +237,14 @@ begin
   exception when others then raised := true;
   end;
   assert raised, 'non-admin create_order must fail';
+
+  -- quotations: a signed-in user who is not the admin sees and saves nothing
+  select count(*) into n from public.quotation_settings;
+  assert n = 0, 'non-admin must not read quotation settings';
+  raised := false;
+  begin perform public.save_quotation(null, '{}', '[]');
+  exception when others then raised := sqlerrm like '%Not authorized%'; end;
+  assert raised, 'non-admin must not save quotations';
 end $$;
 
 reset role;
@@ -371,6 +419,94 @@ begin
   begin update public.home_video set poster_path = null;
   exception when check_violation then raised := true; end;
   assert raised, 'an uploaded video needs a cover';
+
+  -- top of the home page: a photo alone, or a video with its picture
+  update public.home_hero set wide_image = 'hero/00112233445566aa.webp',
+    tall_image = 'hero/00112233445566bb.jpg', tall_video = 'hero/00112233445566cc.mp4';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin can change the home hero';
+  raised := false;
+  begin update public.home_hero set tall_image = null;
+  exception when check_violation then raised := true; end;
+  assert raised, 'a hero video needs a picture';
+  raised := false;
+  begin update public.home_hero set wide_image = 'https://evil.test/x.jpg';
+  exception when check_violation then raised := true; end;
+  assert raised, 'only uploaded hero pictures are accepted';
+
+  -- website text: admin can add, change and remove wording, within the rules
+  insert into public.site_text (key, value) values ('rls.test', 'One')
+    on conflict (key) do update set value = excluded.value;
+  update public.site_text set value = 'Two' where key = 'rls.test';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin can change website text';
+  raised := false;
+  begin insert into public.site_text (key, value) values ('Bad Key', 'x');
+  exception when check_violation then raised := true; end;
+  assert raised, 'odd website text keys are rejected';
+  delete from public.site_text where key = 'rls.test';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin can remove website text';
+
+  -- quotations: saved with their client, totals worked out by the server
+  declare
+    qid uuid; q2 uuid; tot numeric; no1 int; no2 int;
+    d jsonb := '{"quote_date":"2026-12-27","client_name":"RLS Client",
+      "client_phone":"+91 90000 11111","client_address":"Durgapur","discount":"1500.50","tax_rate":18}';
+    items jsonb := '[
+      {"item_id":"bbbbbbbb-0000-0000-0000-000000000001","description":"From stock","qty":2,"unit_price":100000},
+      {"item_id":null,"description":"Typed in","qty":1,"unit_price":170650}]';
+  begin
+    select stock_quantity into stock from public.catalog_items
+      where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+    qid := public.save_quotation(null, d, items);
+    select total, quote_no into tot, no1 from public.quotations where id = qid and status = 'draft';
+    assert tot = 435596.41, format('quotation total, got %s', tot);
+    assert no1 >= 7, 'numbers continue after 006';
+    select count(*) into n from public.quotation_items where quotation_id = qid and item_id is null;
+    assert n = 1, 'an item outside the inventory is accepted';
+    select stock_quantity into n from public.catalog_items
+      where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+    assert n = stock, 'a quotation does not touch stock';
+
+    -- the same phone without the country code is the same client
+    q2 := public.save_quotation(null,
+      d || '{"client_phone":"9000011111","client_name":"RLS Renamed","client_address":""}', items);
+    select quote_no into no2 from public.quotations where id = q2;
+    assert no2 = no1 + 1, 'the next quotation gets the next number';
+    select count(*) into n from public.clients
+      where phone_key = '9000011111' and name = 'RLS Renamed' and address = 'Durgapur';
+    assert n = 1, 'one client per phone, and an empty field keeps the saved one';
+    select count(*) into n from public.quotations where id = qid and client_name = 'RLS Client';
+    assert n = 1, 'older quotations keep the name they were made with';
+
+    -- editing replaces the lines and keeps number and status
+    update public.quotations set status = 'sent' where id = qid;
+    perform public.save_quotation(qid, d - 'discount' - 'tax_rate', items - 0);
+    select count(*) into n from public.quotations
+      where id = qid and total = 170650 and quote_no = no1 and status = 'sent';
+    assert n = 1, 'editing updates the quotation in place';
+
+    raised := false;
+    begin perform public.save_quotation(null, d || jsonb_build_object('quote_no', no1), items);
+    exception when others then raised := sqlerrm like '%number already used%'; end;
+    assert raised, 'a used number is refused';
+    raised := false;
+    begin perform public.save_quotation(null, d || '{"discount":9999999}', items);
+    exception when others then raised := sqlerrm like 'Discount is more%'; end;
+    assert raised, 'a discount above the subtotal is refused';
+    raised := false;
+    begin perform public.save_quotation(null, d, '[]');
+    exception when others then raised := true; end;
+    assert raised, 'an empty quotation is refused';
+
+    delete from public.stock_movements where item_id = 'bbbbbbbb-0000-0000-0000-000000000001';
+    delete from public.order_items where item_id = 'bbbbbbbb-0000-0000-0000-000000000001';
+    delete from public.catalog_items where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+    delete from public.clients where phone_key = '9000011111';
+    select count(*) into n from public.quotations where id in (qid, q2);
+    assert n = 2, 'quotations survive deleting their items and client';
+  end;
 
   -- admin can moderate reviews
   update public.reviews set status = 'approved' where id = 'cccccccc-0000-0000-0000-000000000002';

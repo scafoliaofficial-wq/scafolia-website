@@ -96,7 +96,7 @@ class _FounderSection extends ConsumerWidget {
     return founder.when(
       loading: () => const SizedBox(height: 160, child: LoadingView()),
       error: (_, _) => SizedBox(
-        height: 160,
+        height: 240,
         child: ErrorView(
           message: 'Could not load the founder profile.',
           onRetry: () => ref.invalidate(adminFounderProvider),
@@ -333,7 +333,7 @@ class _MilestonesSectionState extends ConsumerState<_MilestonesSection> {
         list.when(
           loading: () => const SizedBox(height: 100, child: LoadingView()),
           error: (_, _) => SizedBox(
-            height: 140,
+            height: 240,
             child: ErrorView(
               message: 'Could not load milestones.',
               onRetry: () => ref.invalidate(adminMilestonesProvider),
@@ -589,7 +589,7 @@ class _PressSectionState extends ConsumerState<_PressSection> {
         list.when(
           loading: () => const SizedBox(height: 100, child: LoadingView()),
           error: (_, _) => SizedBox(
-            height: 140,
+            height: 240,
             child: ErrorView(
               message: 'Could not load press highlights.',
               onRetry: () => ref.invalidate(adminPressProvider),

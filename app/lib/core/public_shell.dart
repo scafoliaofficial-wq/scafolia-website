@@ -6,29 +6,39 @@ import '../features/theme/build_theme.dart';
 import '../features/whatsapp/whatsapp_fab.dart';
 import '../features/leads/callback_sheet.dart';
 import '../features/leads/inquiry_models.dart';
+import '../features/leads/visitor_prompt.dart';
 import '../shared/app_network_image.dart';
+import '../shared/brand_wordmark.dart';
 import 'media/media_url.dart';
 import 'responsive.dart';
 import 'site_info.dart';
 import '../shared/motion.dart';
+import 'text/site_text.dart';
 
 class NavDestination {
-  const NavDestination(this.label, this.path, this.icon);
-  final String label;
+  /// [_text] is a website text key, so the admin can reword the label.
+  const NavDestination(this._text, this.path, this.icon) : _fixed = false;
+
+  /// With a plain label, for the admin's own menu.
+  const NavDestination.fixed(this._text, this.path, this.icon) : _fixed = true;
+
+  final String _text;
+  final bool _fixed;
+  String get label => _fixed ? _text : tx(_text);
   final String path;
   final IconData icon;
 }
 
 /// Every public page, in menu order.
 const publicDestinations = <NavDestination>[
-  NavDestination('Home', '/', Icons.home_outlined),
-  NavDestination('Catalog', '/catalog', Icons.set_meal_outlined),
-  NavDestination('Portfolio', '/portfolio', Icons.photo_library_outlined),
-  NavDestination('Gallery', '/gallery', Icons.collections_outlined),
-  NavDestination('Care plans', '/amc', Icons.build_outlined),
-  NavDestination('About', '/about', Icons.person_outline),
-  NavDestination('Reviews', '/reviews', Icons.star_outline),
-  NavDestination('Contact', '/contact', Icons.chat_outlined),
+  NavDestination('nav.home', '/', Icons.home_outlined),
+  NavDestination('nav.catalog', '/catalog', Icons.set_meal_outlined),
+  NavDestination('nav.portfolio', '/portfolio', Icons.photo_library_outlined),
+  NavDestination('nav.gallery', '/gallery', Icons.collections_outlined),
+  NavDestination('nav.amc', '/amc', Icons.build_outlined),
+  NavDestination('nav.about', '/about', Icons.person_outline),
+  NavDestination('nav.reviews', '/reviews', Icons.star_outline),
+  NavDestination('nav.contact', '/contact', Icons.chat_outlined),
 ];
 
 bool _matches(String location, String path) => path == '/'
@@ -47,7 +57,7 @@ class BrandTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${SiteInfo.name} home',
+      label: tx('a11y.home', {'name': SiteInfo.name}),
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () => context.go('/'),
@@ -64,19 +74,8 @@ class BrandTitle extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Flexible(
-                child: ExcludeSemantics(
-                  child: Text(
-                    SiteInfo.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: SiteColors.primary,
-                      fontSize: 28,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ),
+              const Flexible(
+                child: ExcludeSemantics(child: BrandWordmark(height: 20)),
               ),
             ],
           ),
@@ -138,20 +137,38 @@ class _NavLink extends StatelessWidget {
 
 /// Frame for all public pages: top nav on desktop, bottom bar + drawer otherwise.
 class PublicShell extends StatelessWidget {
-  const PublicShell({super.key, required this.location, required this.child});
+  const PublicShell({
+    super.key,
+    required this.location,
+    required this.child,
+    this.popups,
+  });
 
   final String location;
   final Widget child;
 
+  /// Pop-ups open inside the page area, so the visitor form can wait for them.
+  final PopupWatcher? popups;
+
   @override
   Widget build(BuildContext context) {
+    // With enlarged text the page links need more room than a small desktop
+    // window has, so those visitors get the menu button instead.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final fitsLinks =
+        context.isDesktop &&
+        MediaQuery.sizeOf(context).width >= Breakpoints.desktop * textScale;
     return Theme(
       data: publicTheme(Theme.of(context)),
       child: _FocusFromTop(
         location: location,
-        child: context.isDesktop
-            ? _DesktopFrame(location, child)
-            : _MobileFrame(location, child),
+        child: VisitorPrompt(
+          location: location,
+          popups: popups,
+          child: fitsLinks
+              ? _DesktopFrame(location, child)
+              : _MobileFrame(location, child),
+        ),
       ),
     );
   }
@@ -236,7 +253,7 @@ class _DesktopFrame extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: () => showCallbackSheet(context),
                 icon: const Icon(Icons.phone_callback_outlined),
-                label: const Text('Request Callback'),
+                label: Text(tx('nav.callback_button')),
               ),
               const SizedBox(width: 16),
             ],
@@ -327,7 +344,7 @@ class _MenuButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: 'Open menu',
+      label: tx('a11y.open_menu'),
       excludeSemantics: true,
       child: TextButton.icon(
         onPressed: onPressed,
@@ -339,7 +356,7 @@ class _MenuButton extends StatelessWidget {
               ?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w600),
         ),
         icon: const Icon(Icons.menu, size: 22),
-        label: const Text('MENU'),
+        label: Text(tx('nav.menu')),
       ),
     );
   }
@@ -352,7 +369,7 @@ Future<void> showSiteMenu(BuildContext context, String location) =>
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Close menu',
+      barrierLabel: tx('a11y.close_menu'),
       barrierColor: Colors.transparent,
       transitionDuration: reduceMotion(context)
           ? Duration.zero
@@ -422,16 +439,13 @@ class _SiteMenu extends StatelessWidget {
               child: Row(
                 children: [
                   const SizedBox(width: 16),
-                  Text(
-                    SiteInfo.name.toUpperCase(),
-                    style: t.titleMedium?.copyWith(
-                      color: _gold,
-                      letterSpacing: 4,
-                      fontFamily: 'Cormorant',
-                      fontWeight: FontWeight.w600,
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: BrandWordmark(height: 20),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   TextButton.icon(
                     autofocus: true,
                     onPressed: () => Navigator.of(context).pop(),
@@ -445,7 +459,7 @@ class _SiteMenu extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.close, size: 22),
-                    label: const Text('CLOSE'),
+                    label: Text(tx('nav.close')),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -488,7 +502,7 @@ class _SiteMenu extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        child: const Text('Plan your aquascape'),
+                        child: Text(tx('cta.primary')),
                       ),
                     ),
                   ),
@@ -498,7 +512,7 @@ class _SiteMenu extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: ArrowLink(
-                        label: 'Request a callback',
+                        label: tx('nav.callback_link'),
                         color: Colors.white,
                         onPressed: () {
                           Navigator.of(context).pop();
@@ -511,7 +525,8 @@ class _SiteMenu extends StatelessWidget {
                   stagger(
                     count + 2,
                     Text(
-                      'WhatsApp ${SiteInfo.phoneDisplay}\n${SiteInfo.tagline}',
+                      '${tx('nav.whatsapp', {'phone': SiteInfo.phoneDisplay})}\n'
+                      '${SiteInfo.tagline}',
                       style: t.bodyMedium?.copyWith(
                         color: Colors.white.withValues(alpha: 0.6),
                         height: 1.7,

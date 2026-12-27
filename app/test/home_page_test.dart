@@ -87,6 +87,9 @@ void main() {
     expect(find.text('Five ways to bring nature indoors'), findsOneWidget);
     expect(find.text('Build your own, with what we use'), findsOneWidget);
     expect(find.text('Goldfish'), findsOneWidget);
+    // Cards are built only once they are near the screen.
+    await tester.ensureVisible(find.text('Goldfish'));
+    await tester.pumpAndSettle();
     expect(find.byType(ItemCard, skipOffstage: false), findsWidgets);
     expect(src.featuredQueries, [8]); // newest 8 only
   });

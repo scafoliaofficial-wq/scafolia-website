@@ -6,21 +6,27 @@ import 'package:material_ui/material_ui.dart';
 import '../../shared/customer_validation.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
+import '../../core/text/site_text.dart';
 
-/// Opens the Quick Callback bottom sheet (LED-04).
-Future<void> showCallbackSheet(BuildContext context) {
+/// Opens the Quick Callback bottom sheet (LED-04), or with [visitor] the form
+/// that invites visitors to leave their details.
+Future<void> showCallbackSheet(BuildContext context, {bool visitor = false}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 560),
-    builder: (_) => const CallbackSheet(),
+    builder: (_) => CallbackSheet(visitor: visitor),
   );
 }
 
 /// Short form: name, WhatsApp number, service, time slot. Saved with source=callback.
+/// The [visitor] version asks for a message instead of a time slot and is saved
+/// with source=visitor.
 class CallbackSheet extends ConsumerStatefulWidget {
-  const CallbackSheet({super.key});
+  const CallbackSheet({super.key, this.visitor = false});
+
+  final bool visitor;
 
   @override
   ConsumerState<CallbackSheet> createState() => _CallbackSheetState();
@@ -30,6 +36,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _message = TextEditingController();
   final _honeypot = TextEditingController();
   ServiceCategory _service = ServiceCategory.general;
   PreferredSlot? _slot;
@@ -41,6 +48,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _message.dispose();
     _honeypot.dispose();
     super.dispose();
   }
@@ -60,7 +68,10 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
               phone: _phone.text,
               serviceCategory: _service,
               preferredSlot: _slot,
-              source: InquirySource.callback,
+              message: _message.text,
+              source: widget.visitor
+                  ? InquirySource.visitor
+                  : InquirySource.callback,
               honeypot: _honeypot.text,
             ),
           );
@@ -69,9 +80,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = 'Could not send your request. Check your connection and try again.',
-        );
+        setState(() => _error = tx('form.failed'));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -96,18 +105,20 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
       const Icon(Icons.check_circle_outline, size: 48),
       const SizedBox(height: 12),
       Text(
-        'We will call you back soon',
+        widget.visitor ? tx('visitor.thanks') : tx('callback.thanks'),
         style: Theme.of(context).textTheme.titleMedium,
       ),
       const SizedBox(height: 16),
       FilledButton(
         onPressed: () => Navigator.of(context).maybePop(),
-        child: const Text('Close'),
+        child: Text(tx('callback.close')),
       ),
     ],
   );
 
   Widget _form(BuildContext context) {
+    final intro = txOrNull('visitor.intro');
+    final privacy = txOrNull('visitor.privacy');
     return Form(
       key: _formKey,
       child: Column(
@@ -115,13 +126,17 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Request a callback',
+            widget.visitor ? tx('visitor.title') : tx('callback.title'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
+          if (widget.visitor && intro != null) ...[
+            const SizedBox(height: 8),
+            Text(intro),
+          ],
           const SizedBox(height: 16),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: tx('callback.name')),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
             validator: validateCustomerName,
@@ -129,7 +144,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _phone,
-            decoration: const InputDecoration(labelText: 'WhatsApp number'),
+            decoration: InputDecoration(labelText: tx('callback.phone')),
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.telephoneNumber],
@@ -137,8 +152,9 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<ServiceCategory>(
+            isExpanded: true,
             initialValue: _service,
-            decoration: const InputDecoration(labelText: 'Service'),
+            decoration: InputDecoration(labelText: tx('callback.service')),
             items: [
               for (final s in ServiceCategory.values)
                 DropdownMenuItem(value: s, child: Text(s.label)),
@@ -146,24 +162,34 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
             onChanged: (v) => setState(() => _service = v ?? _service),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<PreferredSlot?>(
-            initialValue: _slot,
-            decoration: const InputDecoration(
-              labelText: 'Preferred time (optional)',
-            ),
-            items: [
-              const DropdownMenuItem<PreferredSlot?>(
-                value: null,
-                child: Text('Any time'),
-              ),
-              for (final s in PreferredSlot.values)
+          if (widget.visitor)
+            TextFormField(
+              controller: _message,
+              decoration: InputDecoration(labelText: tx('contact.message')),
+              minLines: 1,
+              maxLines: 4,
+              validator: (v) => (v ?? '').trim().length > maxInquiryMessage
+                  ? tx('form.long_message', {'max': maxInquiryMessage})
+                  : null,
+            )
+          else
+            DropdownButtonFormField<PreferredSlot?>(
+              isExpanded: true,
+              initialValue: _slot,
+              decoration: InputDecoration(labelText: tx('callback.time')),
+              items: [
                 DropdownMenuItem<PreferredSlot?>(
-                  value: s,
-                  child: Text(s.label),
+                  value: null,
+                  child: Text(tx('callback.any_time')),
                 ),
-            ],
-            onChanged: (v) => setState(() => _slot = v),
-          ),
+                for (final s in PreferredSlot.values)
+                  DropdownMenuItem<PreferredSlot?>(
+                    value: s,
+                    child: Text(s.label),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _slot = v),
+            ),
           // Decoy field: invisible to people, bots fill it.
           ExcludeSemantics(
             child: Offstage(
@@ -190,8 +216,25 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Request callback'),
+                : Text(
+                    widget.visitor
+                        ? tx('visitor.submit')
+                        : tx('callback.submit'),
+                  ),
           ),
+          if (widget.visitor) ...[
+            TextButton(
+              key: const Key('visitor-skip'),
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(tx('visitor.skip')),
+            ),
+            if (privacy != null)
+              Text(
+                privacy,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
         ],
       ),
     );

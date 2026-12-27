@@ -11,6 +11,7 @@ import 'review_form.dart';
 import 'review_repository.dart';
 import 'widgets/star_rating.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// Public reviews page: average rating on top, then one card per approved review.
 class ReviewsPage extends ConsumerWidget {
@@ -22,19 +23,18 @@ class ReviewsPage extends ConsumerWidget {
     return Material(
       type: MaterialType.transparency,
       child: reviews.when(
-        loading: () => const LoadingView(message: 'Loading reviews'),
+        loading: () => LoadingView(message: tx('reviews.loading')),
         error: (_, _) => ErrorView(
-          message: 'Could not load reviews.',
+          message: tx('reviews.error'),
           onRetry: () => ref.invalidate(approvedReviewsProvider),
         ),
         data: (list) => list.isEmpty
             ? EmptyView(
-                message:
-                    'No reviews yet. Be the first to share your experience!',
+                message: tx('reviews.empty'),
                 icon: Icons.star_outline,
                 action: FilledButton(
                   onPressed: () => showReviewForm(context),
-                  child: const Text('Write a review'),
+                  child: Text(tx('reviews.write')),
                 ),
               )
             : _ReviewList(list),
@@ -51,9 +51,9 @@ class _ReviewList extends StatelessWidget {
   Widget build(BuildContext context) {
     final columns = context.responsive(mobile: 1, tablet: 2, desktop: 3);
     return PublicPage(
-      header: const PageHeader(
-        eyebrow: 'Reviews',
-        title: 'Customer reviews',
+      header: PageHeader(
+        eyebrow: tx('reviews.eyebrow'),
+        title: tx('reviews.title'),
         image: SiteInfo.plantsPhoto,
         alignment: Alignment(0, 0.05),
       ),
@@ -71,7 +71,7 @@ class _ReviewList extends StatelessWidget {
                 _Summary(reviews),
                 FilledButton(
                   onPressed: () => showReviewForm(context),
-                  child: const Text('Write a review'),
+                  child: Text(tx('reviews.write')),
                 ),
               ],
             ),
@@ -97,8 +97,7 @@ class _Summary extends StatelessWidget {
     final real = reviews.where((r) => !r.isSample).toList();
     if (real.isEmpty) {
       return Text(
-        'No verified reviews yet. The reviews below are sample entries that '
-        'show how this page will look.',
+        tx('reviews.sample_summary'),
         key: const Key('reviews-summary'),
         style: Theme.of(context).textTheme.bodyMedium,
       );
@@ -116,7 +115,11 @@ class _Summary extends StatelessWidget {
         const SizedBox(width: 12),
         StarRating(rating: avg, size: 24),
         const SizedBox(width: 12),
-        Text('$count review${count == 1 ? '' : 's'}'),
+        Text(
+          tx(count == 1 ? 'reviews.count_one' : 'reviews.count_many', {
+            'count': count,
+          }),
+        ),
       ],
     );
   }
@@ -148,7 +151,7 @@ class ReviewCard extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   StarRating(rating: review.rating.toDouble()),
-                  if (review.isSample) const SampleLabel(text: 'Sample review'),
+                  if (review.isSample) SampleLabel(text: tx('sample.review')),
                 ],
               ),
             ),

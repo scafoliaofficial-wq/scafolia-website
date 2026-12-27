@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../review_models.dart';
 import '../reviews_page.dart' show ReviewCard;
+import '../../../core/text/site_text.dart';
 
 /// Swipeable row of review cards with arrows and dots. No auto-advance, so it
 /// never moves under someone who is reading.
@@ -62,7 +63,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
     // else inside) has focus. The Focus itself is not a tab stop.
     return Semantics(
       container: true,
-      label: 'Customer reviews',
+      label: tx('a11y.reviews'),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -104,7 +105,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (context, i) => Semantics(
               container: true,
-              label: 'Review ${i + 1} of $n',
+              label: tx('a11y.review_position', {'number': i + 1, 'total': n}),
               child: Padding(
                 padding: const EdgeInsets.only(right: 16),
                 child: ReviewCard(widget.reviews[i], maxLines: 4),
@@ -118,7 +119,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Previous review',
+                tooltip: tx('a11y.previous_review'),
                 icon: const Icon(Icons.chevron_left),
                 onPressed: _page > 0 ? () => _go(_page - 1) : null,
               ),
@@ -138,7 +139,7 @@ class _ReviewCarouselState extends State<ReviewCarousel> {
                   ),
                 ),
               IconButton(
-                tooltip: 'Next review',
+                tooltip: tx('a11y.next_review'),
                 icon: const Icon(Icons.chevron_right),
                 onPressed: _page < last ? () => _go(_page + 1) : null,
               ),

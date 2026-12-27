@@ -12,9 +12,10 @@ import '../leads/inquiry_models.dart';
 import '../theme/build_theme.dart';
 import '../whatsapp/open_chat.dart';
 import 'page_layout.dart';
+import '../../core/text/site_text.dart';
 
-const primaryCtaLabel = 'Plan your aquascape';
-const planGreeting = 'Hello ScaFolia! I would like to plan a new tank.';
+String get primaryCtaLabel => tx('cta.primary');
+String get planGreeting => tx('whatsapp.plan_greeting');
 
 /// `/contact` link with the service (and a message) already filled in.
 String contactPath(ServiceCategory s, [String? message]) => Uri(
@@ -71,7 +72,7 @@ class ClosingCta extends ConsumerWidget {
                   : CrossAxisAlignment.center,
               children: [
                 Text(
-                  'Tell us about your space.',
+                  tx('closing.title'),
                   textAlign: mobile ? TextAlign.start : TextAlign.center,
                   style: (mobile ? t.displaySmall : t.displayMedium)?.copyWith(
                     color: Colors.white,
@@ -81,9 +82,7 @@ class ClosingCta extends ConsumerWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Text(
-                    'Send a photo of the corner, wall or desk you have in '
-                    'mind. We will suggest a layout, plants and a care '
-                    'plan, with no obligation.',
+                    tx('closing.text'),
                     textAlign: mobile ? TextAlign.start : TextAlign.center,
                     style: t.bodyLarge?.copyWith(
                       color: Colors.white.withValues(alpha: 0.9),
@@ -104,7 +103,7 @@ class ClosingCta extends ConsumerWidget {
                       ),
                     ),
                     ArrowLink(
-                      label: 'Or chat on WhatsApp',
+                      label: tx('closing.whatsapp'),
                       color: Colors.white,
                       onPressed: () =>
                           openWhatsAppChat(context, ref, planGreeting),
@@ -184,7 +183,9 @@ class SiteFooter extends ConsumerWidget {
                                   url: siteAssetUrl(SiteInfo.logoLockup),
                                   fit: BoxFit.contain,
                                   placeholderColor: SiteColors.background,
-                                  semanticLabel: '${SiteInfo.name} logo',
+                                  semanticLabel: tx('a11y.logo', {
+                                    'name': SiteInfo.name,
+                                  }),
                                 ),
                               ),
                             ),
@@ -200,26 +201,49 @@ class SiteFooter extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        heading('Explore'),
-                        link('Catalog', () => context.go('/catalog')),
-                        link('Portfolio', () => context.go('/portfolio')),
-                        link('Gallery', () => context.go('/gallery')),
-                        link('Care plans', () => context.go('/amc')),
-                        link('About us', () => context.go('/about')),
-                        link('Reviews', () => context.go('/reviews')),
+                        heading(tx('footer.explore')),
+                        link(
+                          tx('footer.catalog'),
+                          () => context.go('/catalog'),
+                        ),
+                        link(
+                          tx('footer.portfolio'),
+                          () => context.go('/portfolio'),
+                        ),
+                        link(
+                          tx('footer.gallery'),
+                          () => context.go('/gallery'),
+                        ),
+                        link(tx('footer.amc'), () => context.go('/amc')),
+                        link(tx('footer.about'), () => context.go('/about')),
+                        link(
+                          tx('footer.reviews'),
+                          () => context.go('/reviews'),
+                        ),
                       ],
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        heading('Get in touch'),
+                        heading(tx('footer.contact_heading')),
                         link(
-                          'WhatsApp ${SiteInfo.phoneDisplay}',
+                          tx('footer.whatsapp', {
+                            'phone': SiteInfo.phoneDisplay,
+                          }),
                           () => openWhatsAppChat(context, ref, planGreeting),
                         ),
-                        link('Contact form', () => context.go('/contact')),
-                        link('Instagram', () => open(SiteInfo.instagramUrl)),
-                        link('Facebook', () => open(SiteInfo.facebookUrl)),
+                        link(
+                          tx('footer.contact_form'),
+                          () => context.go('/contact'),
+                        ),
+                        link(
+                          tx('footer.instagram'),
+                          () => open(SiteInfo.instagramUrl),
+                        ),
+                        link(
+                          tx('footer.facebook'),
+                          () => open(SiteInfo.facebookUrl),
+                        ),
                       ],
                     ),
                   ],
@@ -229,7 +253,11 @@ class SiteFooter extends ConsumerWidget {
               Divider(color: fg.withValues(alpha: 0.15)),
               const SizedBox(height: 16),
               Text(
-                '© ${DateTime.now().year} ${SiteInfo.name}. ${SiteInfo.slogan}.',
+                tx('footer.copyright', {
+                  'year': DateTime.now().year,
+                  'name': SiteInfo.name,
+                  'slogan': SiteInfo.slogan,
+                }),
                 style: t.bodySmall?.copyWith(color: muted),
               ),
             ],

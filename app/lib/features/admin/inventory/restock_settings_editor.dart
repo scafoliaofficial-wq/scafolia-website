@@ -19,7 +19,7 @@ class RestockSettingsEditor extends ConsumerWidget {
     return settings.when(
       loading: () => const SizedBox(height: 100, child: LoadingView()),
       error: (_, _) => SizedBox(
-        height: 140,
+        height: 240,
         child: ErrorView(
           message: 'Could not load restock settings.',
           onRetry: () => ref.invalidate(adminRestockSettingsProvider(itemId)),

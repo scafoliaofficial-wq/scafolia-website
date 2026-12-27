@@ -7,6 +7,7 @@ import 'price_text.dart';
 import 'stock_badge.dart';
 import 'trust_badge_chip.dart';
 import '../../../shared/sample_label.dart';
+import '../../../core/text/site_text.dart';
 
 /// Catalog grid tile: image, name, trust badges, price and stock status.
 /// Fills the height it is given, which must be bounded.
@@ -72,11 +73,11 @@ class ItemCard extends StatelessWidget {
                         ),
                       ),
                       if (item.isSample)
-                        const Positioned(
+                        Positioned(
                           left: 8,
                           top: 8,
                           child: SampleLabel(
-                            text: 'Sample product',
+                            text: tx('sample.product'),
                             onDark: true,
                           ),
                         ),

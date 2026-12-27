@@ -1,3 +1,5 @@
+import '../../core/text/site_text.dart';
+
 // Models for the public CMS tables. Plain classes mapped from snake_case rows.
 
 class FounderProfile {
@@ -75,17 +77,17 @@ class PressHighlight {
 }
 
 enum PortfolioStyle {
-  nature('nature', 'Nature Aquarium'),
-  iwagumi('iwagumi', 'Iwagumi'),
-  dutch('dutch', 'Dutch'),
-  goldfishBiotope('goldfish_biotope', 'Goldfish Biotope'),
-  marineReef('marine_reef', 'Marine Reef'),
-  paludarium('paludarium', 'Paludarium'),
-  terrarium('terrarium', 'Terrarium');
+  nature('nature'),
+  iwagumi('iwagumi'),
+  dutch('dutch'),
+  goldfishBiotope('goldfish_biotope'),
+  marineReef('marine_reef'),
+  paludarium('paludarium'),
+  terrarium('terrarium');
 
-  const PortfolioStyle(this.dbValue, this.label);
+  const PortfolioStyle(this.dbValue);
   final String dbValue;
-  final String label;
+  String get label => tx('style.$dbValue');
 
   static PortfolioStyle? fromDb(String? v) {
     for (final s in values) {

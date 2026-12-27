@@ -9,6 +9,7 @@ import '../site/page_layout.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// `/contact` link that prefills the form for [tier]: service = Maintenance/AMC
 /// and a starter message naming the plan.
@@ -16,7 +17,7 @@ String amcEnquiryPath(AmcTier tier) => Uri(
   path: '/contact',
   queryParameters: {
     'service': ServiceCategory.maintenanceAmc.dbValue,
-    'message': "Hi, I'd like to know more about the ${tier.name} AMC plan.",
+    'message': tx('amc.message', {'plan': tier.name}),
   },
 ).toString();
 
@@ -32,16 +33,16 @@ class AmcPage extends ConsumerWidget {
       child: tiers.when(
         loading: () => const LoadingView(),
         error: (_, _) => ErrorView(
-          message: 'Could not load our plans.',
+          message: tx('amc.error'),
           onRetry: () => ref.invalidate(amcTiersProvider),
         ),
         data: (list) => list.isEmpty
             ? EmptyView(
-                message: 'Our maintenance plans are coming soon. Contact us to learn more.',
+                message: tx('amc.empty'),
                 icon: Icons.build_outlined,
                 action: FilledButton(
                   onPressed: () => context.go('/contact'),
-                  child: const Text('Contact us'),
+                  child: Text(tx('amc.empty_button')),
                 ),
               )
             : _Plans(list),
@@ -59,11 +60,10 @@ class _Plans extends StatelessWidget {
     final columns = context.responsive(mobile: 1, tablet: 2, desktop: 3);
     return PublicPage(
       callToAction: true,
-      header: const PageHeader(
-        eyebrow: 'Care plans',
-        title: 'Maintenance plans',
-        intro:
-            'Keep your aquarium healthy all year with a regular service plan.',
+      header: PageHeader(
+        eyebrow: tx('amc.eyebrow'),
+        title: tx('amc.title'),
+        intro: txOrNull('amc.intro'),
       ),
       child: EqualHeightGrid(
         columns: columns,
@@ -88,7 +88,7 @@ class _TierCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (tier.isSample) ...[
-              const SampleLabel(text: 'Sample plan and price'),
+              SampleLabel(text: tx('sample.plan_price')),
               const SizedBox(height: 6),
             ],
             Text(tier.name, style: theme.textTheme.headlineMedium),
@@ -126,7 +126,7 @@ class _TierCard extends StatelessWidget {
               child: FilledButton(
                 key: Key('enquire-${tier.id}'),
                 onPressed: () => context.go(amcEnquiryPath(tier)),
-                child: const Text('Enquire'),
+                child: Text(tx('amc.enquire')),
               ),
             ),
           ],

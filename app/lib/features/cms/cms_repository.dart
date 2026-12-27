@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supabase_client.dart';
 import 'cms_models.dart';
+import 'home_hero.dart';
 import 'home_video.dart';
 
 /// Reads rows of [table] in `sort_order`. [publishedOnly] adds `is_published = true`.
@@ -35,6 +36,16 @@ class CmsRepository {
     }
   }
 
+  /// What fills the top of the home page. Falls back to the original photo.
+  Future<HomeHero> homeHero() async {
+    try {
+      final rows = await _fetch('home_hero');
+      return HomeHero.fromRow(rows.isEmpty ? null : rows.first);
+    } catch (_) {
+      return const HomeHero();
+    }
+  }
+
   Future<List<Milestone>> milestones() async =>
       (await _fetch('milestones')).map(Milestone.fromJson).toList();
 
@@ -60,13 +71,15 @@ class CmsRepository {
   )).map(AmcTier.fromJson).toList();
 }
 
+const _singleRow = {'founder_profile', 'home_video', 'home_hero'};
+
 final cmsRepositoryProvider = Provider<CmsRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
   return CmsRepository((table, {publishedOnly = false}) async {
     var q = client.from(table).select();
     if (publishedOnly) q = q.eq('is_published', true);
     // The single-row tables have no sort_order column.
-    final rows = table == 'founder_profile' || table == 'home_video'
+    final rows = _singleRow.contains(table)
         ? await q
         : await q.order('sort_order');
     return List<Map<String, dynamic>>.from(rows);
@@ -78,6 +91,9 @@ final founderProvider = FutureProvider<FounderProfile?>(
 );
 final homeVideoProvider = FutureProvider<HomeVideo>(
   (ref) => ref.watch(cmsRepositoryProvider).homeVideo(),
+);
+final homeHeroProvider = FutureProvider<HomeHero>(
+  (ref) => ref.watch(cmsRepositoryProvider).homeHero(),
 );
 final milestonesProvider = FutureProvider<List<Milestone>>(
   (ref) => ref.watch(cmsRepositoryProvider).milestones(),

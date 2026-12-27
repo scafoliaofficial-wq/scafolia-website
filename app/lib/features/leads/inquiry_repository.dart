@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/supabase_client.dart';
 import '../../shared/customer_validation.dart';
 import 'inquiry_models.dart';
+import 'visitor_memory.dart';
 
 const int maxInquiryEmailLength = 254;
 const int maxInquiryMessage = 2000;
@@ -80,5 +81,7 @@ final inquiryRepositoryProvider = Provider<InquiryRepository>((ref) {
   // No .select(): visitors may insert leads but cannot read them back.
   return InquiryRepository((row) async {
     await client.from('client_inquiries').insert(row);
+    // No need to ask for their details again.
+    ref.read(visitorMemoryProvider).markSent();
   });
 });

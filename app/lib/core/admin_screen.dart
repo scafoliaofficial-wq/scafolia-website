@@ -15,6 +15,11 @@ enum AdminScreen {
   orders,
   orderNew,
   orderDetail,
+  quotations,
+  quotationNew,
+  quotationClients,
+  quotationDetail,
+  quotationEdit,
   reviews,
   cms,
   cmsAbout,
@@ -22,4 +27,6 @@ enum AdminScreen {
   cmsAmc,
   cmsTransformations,
   cmsHomeVideo,
+  cmsHero,
+  cmsText,
 }

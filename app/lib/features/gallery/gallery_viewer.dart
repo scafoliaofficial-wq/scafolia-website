@@ -8,6 +8,7 @@ import '../../shared/motion.dart';
 import '../../shared/site_video.dart';
 import '../theme/build_theme.dart';
 import 'gallery_models.dart';
+import '../../core/text/site_text.dart';
 
 /// A gallery thumbnail. Tapping it opens the viewer on [index] of [items].
 class GalleryTile extends ConsumerWidget {
@@ -30,7 +31,9 @@ class GalleryTile extends ConsumerWidget {
     return HoverFocus(
       builder: (context, active) => Semantics(
         button: true,
-        label: item.isVideo ? 'Video: ${item.caption}' : item.caption,
+        label: item.isVideo
+            ? tx('a11y.video', {'caption': item.caption})
+            : item.caption,
         child: InkWell(
           onTap: () => showGalleryViewer(context, items, index),
           focusColor: Colors.transparent,
@@ -159,12 +162,15 @@ class _GalleryViewerState extends ConsumerState<GalleryViewer> {
                       children: [
                         const SizedBox(width: 8),
                         Text(
-                          '${_index + 1} of ${widget.items.length}',
+                          tx('gallery.position', {
+                            'number': _index + 1,
+                            'total': widget.items.length,
+                          }),
                           style: t.bodyMedium?.copyWith(color: Colors.white70),
                         ),
                         const Spacer(),
                         button(
-                          'Close',
+                          tx('gallery.close'),
                           Icons.close,
                           () => Navigator.of(context).pop(),
                         ),
@@ -206,7 +212,7 @@ class _GalleryViewerState extends ConsumerState<GalleryViewer> {
                     child: Row(
                       children: [
                         button(
-                          'Previous',
+                          tx('gallery.previous'),
                           Icons.chevron_left,
                           _index > 0 ? () => _go(-1) : null,
                         ),
@@ -218,7 +224,7 @@ class _GalleryViewerState extends ConsumerState<GalleryViewer> {
                           ),
                         ),
                         button(
-                          'Next',
+                          tx('gallery.next'),
                           Icons.chevron_right,
                           _index < widget.items.length - 1
                               ? () => _go(1)

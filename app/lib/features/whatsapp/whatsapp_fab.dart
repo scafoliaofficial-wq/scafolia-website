@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/responsive.dart';
 import '../../shared/url_opener.dart';
 import 'whatsapp_link_builder.dart';
+import '../../core/text/site_text.dart';
 
-const whatsAppGreeting = 'Hello! I have a question about ScaFolia.';
+String get whatsAppGreeting => tx('whatsapp.greeting');
 
 /// Floating "chat on WhatsApp" button. Shows nothing if the WhatsApp number
 /// was not configured, rather than showing a button that cannot work.
@@ -28,9 +29,7 @@ class WhatsAppFab extends ConsumerWidget {
       if (!ok && context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('We could not open WhatsApp.')),
-          );
+          ..showSnackBar(SnackBar(content: Text(tx('whatsapp.failed'))));
       }
     }
 
@@ -42,7 +41,7 @@ class WhatsAppFab extends ConsumerWidget {
       // A compact round chat bubble, as on most business websites.
       return FloatingActionButton.small(
         heroTag: 'whatsapp-fab',
-        tooltip: 'Chat on WhatsApp',
+        tooltip: tx('whatsapp.tooltip'),
         backgroundColor: green,
         foregroundColor: onGreen,
         onPressed: open,
@@ -51,12 +50,12 @@ class WhatsAppFab extends ConsumerWidget {
     }
     return FloatingActionButton.extended(
       heroTag: 'whatsapp-fab',
-      tooltip: 'Chat on WhatsApp',
+      tooltip: tx('whatsapp.tooltip'),
       backgroundColor: green,
       foregroundColor: onGreen,
       onPressed: open,
       icon: const Icon(Icons.chat),
-      label: const Text('Chat with us'),
+      label: Text(tx('whatsapp.button')),
     );
   }
 }

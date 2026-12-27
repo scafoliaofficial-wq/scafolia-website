@@ -7,6 +7,7 @@ import '../../shared/app_network_image.dart';
 import 'before_after_slider.dart';
 import 'cms_repository.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// "Transformations" block: one before/after slider per published row.
 /// Shows nothing while loading, when empty, or if loading fails.
@@ -29,9 +30,9 @@ class TransformationsSection extends ConsumerWidget {
       key: const Key('transformations'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Transformations', style: theme.textTheme.headlineLarge),
+        Text(tx('transformations.title'), style: theme.textTheme.headlineLarge),
         const SizedBox(height: 8),
-        const Text('Drag the handle to compare before and after.'),
+        Text(tx('transformations.intro')),
         const SizedBox(height: 24),
         LayoutBuilder(
           builder: (context, c) {
@@ -53,11 +54,11 @@ class TransformationsSection extends ConsumerWidget {
                             aspectRatio: single ? 2 : 4 / 3,
                             before: AppNetworkImage(
                               url: mediaUrl(t.beforePath),
-                              semanticLabel: 'Before',
+                              semanticLabel: tx('transformations.before'),
                             ),
                             after: AppNetworkImage(
                               url: mediaUrl(t.afterPath),
-                              semanticLabel: 'After',
+                              semanticLabel: tx('transformations.after'),
                             ),
                           ),
                         ),
@@ -69,7 +70,7 @@ class TransformationsSection extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               if (t.isSample)
-                                const SampleLabel(text: 'Sample images'),
+                                SampleLabel(text: tx('sample.images')),
                               if ((t.caption ?? '').isNotEmpty)
                                 Text(t.caption!),
                             ],

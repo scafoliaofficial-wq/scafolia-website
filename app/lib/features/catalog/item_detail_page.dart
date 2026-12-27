@@ -19,6 +19,7 @@ import 'widgets/stock_badge.dart';
 import 'widgets/trust_badge_chip.dart';
 import 'widgets/variant_selector.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// `/catalog/:id` where the id may be a UUID or a slug.
 class ItemDetailPage extends ConsumerWidget {
@@ -33,17 +34,17 @@ class ItemDetailPage extends ConsumerWidget {
     return detail.when(
       loading: () => const LoadingView(),
       error: (e, st) => ErrorView(
-        message: 'We could not load this item. Please try again.',
+        message: tx('item.error'),
         onRetry: () => ref.invalidate(itemDetailProvider(idOrSlug)),
       ),
       data: (d) {
         if (d == null) {
           return EmptyView(
-            message: 'This item is not available any more.',
+            message: tx('item.missing'),
             icon: Icons.search_off,
             action: FilledButton(
               onPressed: () => context.go('/catalog'),
-              child: const Text('Back to catalog'),
+              child: Text(tx('item.missing_button')),
             ),
           );
         }
@@ -86,7 +87,7 @@ class _DetailBody extends ConsumerWidget {
           TextButton.icon(
             onPressed: () => context.go('/catalog'),
             icon: const Icon(Icons.arrow_back),
-            label: const Text('Catalog'),
+            label: Text(tx('item.back')),
           ),
           const SizedBox(height: 12),
           if (context.isMobile)
@@ -131,10 +132,10 @@ class _Related extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Keep exploring',
-            title: 'You may also like',
+            eyebrow: tx('item.related_eyebrow'),
+            title: tx('item.related_title'),
             trailing: ArrowLink(
-              label: 'See the full catalog',
+              label: tx('item.related_link'),
               onPressed: () => context.go('/catalog'),
             ),
           ),
@@ -200,7 +201,7 @@ class _InfoState extends ConsumerState<_Info> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (item.isSample) ...[
-          const SampleLabel(text: 'Sample product: name, price and stock'),
+          SampleLabel(text: tx('sample.product_detail')),
           const SizedBox(height: 8),
         ],
         Text(
@@ -233,12 +234,12 @@ class _InfoState extends ConsumerState<_Info> {
         ],
         if (description.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('About this item', style: textTheme.titleMedium),
+          Text(tx('item.about'), style: textTheme.titleMedium),
           const SizedBox(height: 8),
           Text(description, style: textTheme.bodyLarge?.copyWith(height: 1.6)),
         ],
         const SizedBox(height: 24),
-        Text('Details', style: textTheme.titleMedium),
+        Text(tx('item.details'), style: textTheme.titleMedium),
         const SizedBox(height: 8),
         SpecsTable(rows: specRows(item, category: category)),
       ],
@@ -252,15 +253,17 @@ class _InfoState extends ConsumerState<_Info> {
 List<(String, String)> specRows(CatalogItem item, {String? category}) {
   final rows = <(String, String)>[
     if (category != null)
-      ('Category', category)
+      (tx('item.category'), category)
     else
       (
-        'Type',
-        item.kind == ItemKind.livestock ? 'Livestock' : 'Supplies & equipment',
+        tx('item.type'),
+        item.kind == ItemKind.livestock
+            ? tx('item.type_livestock')
+            : tx('item.type_supplies'),
       ),
     if ((item.packSpec ?? '').trim().isNotEmpty)
-      ('Pack size', item.packSpec!.trim()),
-    if ((item.sku ?? '').trim().isNotEmpty) ('SKU', item.sku!.trim()),
+      (tx('item.pack_size'), item.packSpec!.trim()),
+    if ((item.sku ?? '').trim().isNotEmpty) (tx('item.sku'), item.sku!.trim()),
   ];
   return rows;
 }

@@ -1,19 +1,24 @@
-/// Business details and brand files shown on the public site. Edit here to
-/// change them. The WhatsApp number used for links comes from the
-/// WHATSAPP_NUMBER build setting; [phoneDisplay] is only how it is printed.
+import 'text/site_text.dart';
+
+/// Business details and brand files shown on the public site. The details are
+/// edited in the admin (Content > Website text). [phoneDisplay] is only how the
+/// number is printed; the one that chats open is in whatsapp_link_builder.dart.
 ///
 /// Brand files live in `app/web/brand/` and are rebuilt from the client's
 /// originals in `assets/brand/` by `scripts/make_brand_assets.py`.
 abstract final class SiteInfo {
-  static const name = 'ScaFolia';
-  static const slogan = 'Crafting Nature';
-  static const tagline = 'Aquascapes · Paludariums · Terrariums';
-  static const phoneDisplay = '+91 89614 08162';
-  static const instagramUrl = 'https://www.instagram.com/scafolia';
-  static const facebookUrl = 'https://www.facebook.com/share/1AU7452nsQ/';
+  static String get name => tx('brand.name');
+  static String get slogan => tx('brand.slogan');
+  static String get tagline => tx('brand.tagline');
+  static String get phoneDisplay => tx('brand.phone_display');
+  static String get instagramUrl => tx('brand.instagram_url');
+  static String get facebookUrl => tx('brand.facebook_url');
 
   /// The "S" mark (square, on black): top bar.
   static const emblem = 'brand/emblem.jpg';
+
+  /// SCAFOLIA in the logo's lettering (transparent): top bar and menu.
+  static const wordmark = 'brand/wordmark.webp';
 
   /// Mark + SCAFOLIA + CRAFTING NATURE (on black): footer.
   static const logoLockup = 'brand/logo-lockup.jpg';

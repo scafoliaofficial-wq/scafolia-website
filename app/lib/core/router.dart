@@ -11,24 +11,24 @@ import '../features/cms/amc_page.dart';
 import '../features/cms/portfolio_page.dart';
 import '../features/gallery/gallery_page.dart';
 import '../features/leads/contact_page.dart';
+import '../features/leads/visitor_prompt.dart';
 import '../features/reviews/reviews_page.dart';
 import '../features/catalog/item_detail_page.dart';
 import 'admin_screen.dart';
 import 'deferred_screen.dart';
 import 'public_shell.dart';
 import 'seo/page_meta.dart';
+import 'text/site_text.dart';
 
-/// Temporary page used until each feature screen exists. Shows its route name.
-class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage(this.name, {super.key});
-
-  final String name;
+/// Shown for addresses that do not exist.
+class NotFoundPage extends StatelessWidget {
+  const NotFoundPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       type: MaterialType.transparency,
-      child: Center(child: Text('$name page')),
+      child: Center(child: Text(tx('general.not_found'))),
     );
   }
 }
@@ -54,11 +54,14 @@ Widget _admin(AdminScreen screen, GoRouterState state) => DeferredScreen(
   builder: () => admin.buildAdminScreen(screen, state),
 );
 
-List<RouteBase> buildRoutes() => [
+List<RouteBase> buildRoutes() => _routes(PopupWatcher());
+
+List<RouteBase> _routes(PopupWatcher popups) => [
   // Public pages share one frame (top nav on desktop, bottom bar on mobile).
   ShellRoute(
+    observers: [popups],
     builder: (context, state, child) =>
-        PublicShell(location: state.uri.path, child: child),
+        PublicShell(location: state.uri.path, popups: popups, child: child),
     routes: [
       GoRoute(path: '/', builder: (context, state) => const HomePage()),
       GoRoute(
@@ -176,6 +179,34 @@ List<RouteBase> buildRoutes() => [
         ],
       ),
       GoRoute(
+        path: '/admin/quotations',
+        builder: (context, state) => _admin(AdminScreen.quotations, state),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (context, state) =>
+                _admin(AdminScreen.quotationNew, state),
+          ),
+          GoRoute(
+            path: 'clients',
+            builder: (context, state) =>
+                _admin(AdminScreen.quotationClients, state),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) =>
+                _admin(AdminScreen.quotationDetail, state),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) =>
+                    _admin(AdminScreen.quotationEdit, state),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/admin/reviews',
         builder: (context, state) => _admin(AdminScreen.reviews, state),
       ),
@@ -202,6 +233,14 @@ List<RouteBase> buildRoutes() => [
                 _admin(AdminScreen.cmsTransformations, state),
           ),
           GoRoute(
+            path: 'text',
+            builder: (context, state) => _admin(AdminScreen.cmsText, state),
+          ),
+          GoRoute(
+            path: 'hero',
+            builder: (context, state) => _admin(AdminScreen.cmsHero, state),
+          ),
+          GoRoute(
             path: 'home-video',
             builder: (context, state) =>
                 _admin(AdminScreen.cmsHomeVideo, state),
@@ -223,7 +262,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) => gate.redirectFor(state.uri),
     routes: buildRoutes(),
-    errorBuilder: (context, state) => const PlaceholderPage('Not found'),
+    errorBuilder: (context, state) => const NotFoundPage(),
   );
   ref.onDispose(router.dispose);
 
@@ -234,9 +273,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   }
 
   router.routeInformationProvider.addListener(updateMeta);
-  ref.onDispose(
-    () => router.routeInformationProvider.removeListener(updateMeta),
-  );
+  siteText.addListener(updateMeta);
+  ref.onDispose(() {
+    router.routeInformationProvider.removeListener(updateMeta);
+    siteText.removeListener(updateMeta);
+  });
   updateMeta();
   return router;
 });

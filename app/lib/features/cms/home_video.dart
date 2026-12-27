@@ -1,4 +1,5 @@
 import '../../core/site_info.dart';
+import '../../core/text/site_text.dart';
 
 /// The caption of the video that ships with the website.
 const defaultHomeVideoCaption =
@@ -45,9 +46,9 @@ class HomeVideo {
 
   /// What screen readers announce.
   String get semanticLabel => !isCustom
-      ? 'Cardinal tetras swimming past driftwood and Java fern'
+      ? tx('a11y.video_original')
       : caption.isEmpty
-      ? 'Video of a ScaFolia tank'
+      ? tx('a11y.video_custom')
       : caption;
 
   HomeVideo withCaption(String caption) => isCustom

@@ -298,7 +298,8 @@ class ArrowLink extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: style),
+            // Wraps on narrow screens and with large text.
+            Flexible(child: Text(label, style: style)),
             const SizedBox(width: 8),
             AnimatedSlide(
               offset: Offset(active ? 0.35 : 0, 0),

@@ -1,33 +1,40 @@
+import '../../core/text/site_text.dart';
+
 /// Service the visitor is asking about. Values match the database check on
 /// `client_inquiries.service_category`.
 enum ServiceCategory {
-  customAquascapeBuild('Custom Aquascape Build'),
-  paludariumTerrariumBuild('Paludarium/Terrarium Build'),
-  maintenanceAmc('Maintenance/AMC'),
-  plantsAndSupplies('Plants & Supplies'),
-  general('General');
+  customAquascapeBuild('Custom Aquascape Build', 'service.custom_build'),
+  paludariumTerrariumBuild('Paludarium/Terrarium Build', 'service.paludarium'),
+  maintenanceAmc('Maintenance/AMC', 'service.maintenance'),
+  plantsAndSupplies('Plants & Supplies', 'service.supplies'),
+  general('General', 'service.general');
 
-  const ServiceCategory(this.dbValue);
+  const ServiceCategory(this.dbValue, this._text);
 
-  /// Stored in the database and shown to the visitor.
+  /// Stored in the database. Fixed: the database accepts only these values.
   final String dbValue;
-  String get label => dbValue;
+  final String _text;
+
+  /// Shown to the visitor.
+  String get label => tx(_text);
 }
 
 /// Preferred callback time. Matches `client_inquiries.preferred_slot`.
 enum PreferredSlot {
-  morning('Morning 09:00-12:00'),
-  afternoon('Afternoon 12:00-17:00'),
-  evening('Evening 17:00-20:00');
+  morning('Morning 09:00-12:00', 'callback.morning'),
+  afternoon('Afternoon 12:00-17:00', 'callback.afternoon'),
+  evening('Evening 17:00-20:00', 'callback.evening');
 
-  const PreferredSlot(this.dbValue);
+  const PreferredSlot(this.dbValue, this._text);
 
   final String dbValue;
-  String get label => dbValue;
+  final String _text;
+  String get label => tx(_text);
 }
 
 /// Where the lead came from. (Older `order` leads came from the cart the site used to have.)
-enum InquirySource { inquiry, callback }
+/// `visitor` is the form that opens by itself after a while.
+enum InquirySource { inquiry, callback, visitor }
 
 /// What the visitor typed into an inquiry or callback form.
 class InquiryRequest {
@@ -70,9 +77,7 @@ enum SubmitOutcome {
 class TooManyRequestsException implements Exception {
   const TooManyRequestsException();
 
-  String get message =>
-      'You have sent several requests recently. Please try again in a little while, '
-      'or message us on WhatsApp.';
+  String get message => tx('form.too_many');
 
   @override
   String toString() => message;

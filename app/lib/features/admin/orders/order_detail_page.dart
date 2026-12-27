@@ -263,7 +263,7 @@ class _ReceiptSection extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (_, _) => SizedBox(
-            height: 140,
+            height: 240,
             child: ErrorView(
               message: 'Could not load the receipt.',
               onRetry: () => ref.invalidate(receiptProvider(orderId)),

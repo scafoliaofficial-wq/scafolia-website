@@ -5,11 +5,13 @@ import '../../cms/cms_repository.dart'
     show
         amcTiersProvider,
         founderProvider,
+        homeHeroProvider,
         homeVideoProvider,
         milestonesProvider,
         portfolioProvider,
         pressProvider,
         transformationsProvider;
+import '../../cms/home_hero.dart';
 import '../../cms/home_video.dart';
 import 'admin_cms_models.dart';
 
@@ -35,6 +37,8 @@ class AdminCmsRepository {
     this.upsertFounder,
     this.fetchHomeVideo,
     this.upsertHomeVideo,
+    this.fetchHomeHero,
+    this.upsertHomeHero,
   });
 
   /// Rows of [table] ordered by `sort_order`.
@@ -50,6 +54,8 @@ class AdminCmsRepository {
   final Future<void> Function(Map<String, dynamic> row)? upsertFounder;
   final Future<Map<String, dynamic>?> Function()? fetchHomeVideo;
   final Future<void> Function(Map<String, dynamic> row)? upsertHomeVideo;
+  final Future<Map<String, dynamic>?> Function()? fetchHomeHero;
+  final Future<void> Function(Map<String, dynamic> row)? upsertHomeHero;
 
   Future<T> _guard<T>(Future<T> Function() f) async {
     try {
@@ -126,6 +132,12 @@ class AdminCmsRepository {
     if (err != null) throw CmsAdminException(err);
     await _guard(() => upsertHomeVideo!(v.toRow()));
   }
+
+  // ---- top of the home page ----
+  Future<HomeHero> homeHero() async => HomeHero.fromRow(await fetchHomeHero!());
+
+  Future<void> saveHomeHero(HomeHero h) =>
+      _guard(() => upsertHomeHero!(h.toRow()));
 
   // ---- milestones ----
   Future<List<AdminMilestone>> milestones() async =>
@@ -336,6 +348,11 @@ final adminCmsRepositoryProvider = Provider<AdminCmsRepository>((ref) {
     upsertHomeVideo: (row) async {
       await client.from('home_video').upsert(row);
     },
+    fetchHomeHero: () =>
+        client.from('home_hero').select().eq('id', 1).maybeSingle(),
+    upsertHomeHero: (row) async {
+      await client.from('home_hero').upsert(row);
+    },
   );
 });
 
@@ -345,6 +362,10 @@ final adminFounderProvider = FutureProvider<FounderDraft>(
 
 final adminHomeVideoProvider = FutureProvider<HomeVideo>(
   (ref) => ref.watch(adminCmsRepositoryProvider).homeVideo(),
+);
+
+final adminHomeHeroProvider = FutureProvider<HomeHero>(
+  (ref) => ref.watch(adminCmsRepositoryProvider).homeHero(),
 );
 
 final adminMilestonesProvider = FutureProvider<List<AdminMilestone>>(
@@ -365,6 +386,9 @@ final adminTransformationsProvider = FutureProvider<List<AdminTransformation>>(
 final adminTiersProvider = FutureProvider<List<AdminTier>>(
   (ref) => ref.watch(adminCmsRepositoryProvider).tiers(),
 );
+
+/// Reload the top of the public home page after an admin change.
+void refreshPublicHomeHero(WidgetRef ref) => ref.invalidate(homeHeroProvider);
 
 /// Reload the video on the public home page after an admin change.
 void refreshPublicHomeVideo(WidgetRef ref) => ref.invalidate(homeVideoProvider);

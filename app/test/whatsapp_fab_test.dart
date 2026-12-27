@@ -31,7 +31,8 @@ class Fixture {
 Future<ProviderContainer> pumpApp(
   WidgetTester tester,
   Fixture f, {
-  double width = 1280,
+  // Wide, because the test font is far wider than the site's own.
+  double width = 1600,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;

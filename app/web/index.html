@@ -61,6 +61,8 @@
   <link rel="preload" as="fetch" crossorigin="anonymous" href="brand/hero-wide.jpg" media="(min-width: 600px)" fetchpriority="high">
   <link rel="preload" as="fetch" crossorigin="anonymous" href="brand/hero-tall.jpg" media="(max-width: 599.98px)" fetchpriority="high">
   <link rel="preload" as="image" href="brand/emblem.jpg">
+  <link rel="preload" as="image" href="brand/wordmark.webp">
+  <link rel="preload" as="image" href="brand/slogan.webp">
 
   <style>
     /* Brand black behind everything while the app starts: the hero is dark,
@@ -77,12 +79,13 @@
       opacity: 0; animation: sf-appear 400ms ease-out 350ms forwards;
       transition: opacity 450ms ease, visibility 0s linear 450ms;
     }
-    #sf-loader img {
+    #sf-loader .mark {
       width: 96px; height: 96px; border-radius: 50%;
       transform: scale(0.92); animation: sf-settle 1200ms cubic-bezier(.22,1,.36,1) 350ms forwards;
     }
-    #sf-loader .word { margin-top: 22px; font-size: 22px; letter-spacing: 0.42em; padding-left: 0.42em; }
-    #sf-loader .tag { margin-top: 6px; font-size: 15px; font-style: italic; letter-spacing: 0.08em; color: #7fa36b; }
+    /* The logo's own lettering, in the proportions of the logo. */
+    #sf-loader .word { margin-top: 22px; width: 240px; height: auto; }
+    #sf-loader .tag { margin-top: 9px; width: 177px; height: auto; }
     #sf-loader .bar { margin-top: 26px; width: 120px; height: 1px; background: rgba(201,164,106,.25); overflow: hidden; }
     #sf-loader .bar::after {
       content: ""; display: block; width: 100%; height: 100%; background: #c9a46a;
@@ -94,14 +97,14 @@
     /* Repeat visit: assets are cached, so wait longer before showing anything
        and skip the intro flourish. */
     #sf-loader.is-repeat { animation-delay: 900ms; }
-    #sf-loader.is-repeat img { animation: none; transform: none; }
+    #sf-loader.is-repeat .mark { animation: none; transform: none; }
     @keyframes sf-appear { to { opacity: 1; } }
     @keyframes sf-settle { to { transform: scale(1); } }
     @keyframes sf-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
     @media (prefers-reduced-motion: reduce) {
       /* No fades or movement, but keep the delay: appear in one step after
          350 ms, so fast loads still never show the loader. */
-      #sf-loader img, #sf-loader .bar::after { animation: none; transform: none; }
+      #sf-loader .mark, #sf-loader .bar::after { animation: none; transform: none; }
       #sf-loader { animation: sf-appear 1ms linear 350ms forwards; transition: none; }
       #sf-loader.is-repeat { animation-delay: 900ms; }
     }
@@ -109,9 +112,9 @@
 </head>
 <body>
   <div id="sf-loader" role="status" aria-live="polite" aria-label="Loading ScaFolia">
-    <img src="brand/emblem.jpg" alt="" width="96" height="96">
-    <div class="word">SCAFOLIA</div>
-    <div class="tag">Crafting nature</div>
+    <img class="mark" src="brand/emblem.jpg" alt="" width="96" height="96">
+    <img class="word" src="brand/wordmark.webp" alt="ScaFolia" width="1182" height="139">
+    <img class="tag" src="brand/slogan.webp" alt="Crafting Nature" width="872" height="46">
     <div class="bar" aria-hidden="true"></div>
     <div class="slow">Still loading… on a slow connection this can take a moment.</div>
   </div>

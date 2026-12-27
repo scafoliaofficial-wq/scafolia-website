@@ -1,12 +1,13 @@
+import '../../core/text/site_text.dart';
+
 /// What a gallery picture shows; also the filter chips on the page.
 enum GalleryGroup {
-  tanks('Aquascapes'),
-  plants('Plants'),
-  fish('Fish & shrimp'),
-  terrariums('Terrariums');
+  tanks,
+  plants,
+  fish,
+  terrariums;
 
-  const GalleryGroup(this.label);
-  final String label;
+  String get label => tx('gallery.group.$name');
 }
 
 /// One photo or video shipped with the site in `web/brand/gallery/`.
@@ -14,7 +15,7 @@ class GalleryItem {
   const GalleryItem(
     this.name,
     this.group,
-    this.caption,
+    this.originalCaption,
     this.ratio, {
     this.isVideo = false,
   });
@@ -22,7 +23,10 @@ class GalleryItem {
   /// File name without folder or extension.
   final String name;
   final GalleryGroup group;
-  final String caption;
+
+  /// As first published; the admin can change it.
+  final String originalCaption;
+  String get caption => tx('gallery.item.$name');
 
   /// Width divided by height.
   final double ratio;
