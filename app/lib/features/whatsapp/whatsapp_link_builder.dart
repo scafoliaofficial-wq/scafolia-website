@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/env.dart';
+import '../../core/text/site_text.dart';
 
 /// Builds `wa.me` links that open a WhatsApp chat with the shop.
 class WhatsAppLinkBuilder {
@@ -27,8 +28,12 @@ class WhatsAppLinkBuilder {
       'https://wa.me/$phone?text=${Uri.encodeComponent(text)}';
 }
 
-/// Uses the WHATSAPP_NUMBER build setting. Reading it throws if the setting
-/// was not provided.
-final whatsAppLinkBuilderProvider = Provider<WhatsAppLinkBuilder>(
-  (ref) => WhatsAppLinkBuilder(phone: Env.whatsappNumber),
-);
+/// Uses the number set in the admin, or else the WHATSAPP_NUMBER build setting.
+/// Reading it throws if there is neither.
+final whatsAppLinkBuilderProvider = Provider<WhatsAppLinkBuilder>((ref) {
+  siteText.addListener(ref.invalidateSelf);
+  ref.onDispose(() => siteText.removeListener(ref.invalidateSelf));
+  return WhatsAppLinkBuilder(
+    phone: txOrNull('brand.whatsapp_number') ?? Env.whatsappNumber,
+  );
+});

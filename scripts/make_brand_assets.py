@@ -19,7 +19,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "brand"
@@ -29,6 +29,8 @@ OUT = WEB / "brand"
 # Measured on logo-full.jpg (1600 x 1600): non-black bounding boxes.
 EMBLEM_BOX = (480, 176, 1123, 845)        # the "S" mark
 LOCKUP_BOX = (215, 176, 1391, 1210)       # mark + SCAFOLIA + CRAFTING NATURE
+WORDMARK_BOX = (212, 914, 1394, 1053)     # SCAFOLIA lettering only
+SLOGAN_BOX = (366, 1092, 1238, 1138)      # CRAFTING NATURE and its two rules
 HERO_WIDE_BOX = (170, 0, 1280, 720)       # photo-planted-tank.jpg, no filter
 HERO_TALL_BOX = (380, 0, 860, 720)        # 2:3 portrait around the red bush
 POSTER_TIME = 7.5                         # seconds into video.mp4
@@ -60,6 +62,48 @@ def save_jpg(img, path, max_side=None, quality=85):
     print("wrote", path.relative_to(ROOT), img.size)
 
 
+def cut_out(img, low=14, high=70):
+    """Lift artwork off the logo's black background: keep its own colours and
+    make the background transparent, with soft edges and no dark fringe."""
+    out = Image.new("RGBA", img.size)
+    pixels = []
+    for px in img.convert("RGB").getdata():
+        a = min(1.0, max(0.0, (max(px) - low) / (high - low)))
+        if a == 0:
+            pixels.append((0, 0, 0, 0))
+            continue
+        rgb = (min(255, max(0, round((c - (1 - a) * b) / a))) for c, b in zip(px, BLACK))
+        pixels.append((*rgb, round(a * 255)))
+    out.putdata(pixels)
+    return out
+
+
+def save_cut_out(img, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, "WEBP", quality=90, method=6)
+    print("wrote", path.relative_to(ROOT), img.size)
+
+
+def make_lettering(logo):
+    """The client's own lettering, for the top bar, menu and loading screen."""
+    save_cut_out(cut_out(logo.crop(WORDMARK_BOX)), OUT / "wordmark.webp")
+    save_cut_out(cut_out(logo.crop(SLOGAN_BOX)), OUT / "slogan.webp")
+
+
+def make_quotation_logo(logo):
+    """Mark + lettering on white, for the quotation PDFs made in the admin."""
+    mark = pad_square(logo.crop(EMBLEM_BOX), 0.08).resize((300, 300), Image.LANCZOS)
+    disc = Image.new("L", (1200, 1200), 0)
+    ImageDraw.Draw(disc).ellipse((0, 0, 1199, 1199), fill=255)
+    word = cut_out(logo.crop(WORDMARK_BOX)).resize((850, 100), Image.LANCZOS)
+    slogan = cut_out(logo.crop(SLOGAN_BOX)).resize((627, 33), Image.LANCZOS)
+    page = Image.new("RGB", (1190, 300), (255, 255, 255))
+    page.paste(mark, (0, 0), disc.resize((300, 300), Image.LANCZOS))
+    page.paste(word, (335, 72), word)
+    page.paste(slogan, (447, 200), slogan)
+    save_jpg(page, ROOT / "app" / "assets" / "quotation" / "logo.jpg", quality=92)
+
+
 def save_png(img, path, size):
     img = img.convert("RGB").resize((size, size), Image.LANCZOS)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -75,6 +119,9 @@ def main():
     # Logo files used by the app.
     save_jpg(pad_square(emblem, 0.08), OUT / "emblem.jpg", 512)
     save_jpg(pad(lockup, 0.04), OUT / "logo-lockup.jpg", 900)
+
+    make_lettering(logo)
+    make_quotation_logo(logo)
 
     # Banners and photos.
     save_jpg(Image.open(SRC / "banner-wide.jpg"), OUT / "banner-wide.jpg", 1600)

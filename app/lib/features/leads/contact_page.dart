@@ -13,6 +13,7 @@ import '../site/site_footer.dart';
 import '../whatsapp/open_chat.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
+import '../../core/text/site_text.dart';
 
 /// Full contact / inquiry page (LED-03).
 ///
@@ -62,14 +63,14 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     final t = (v ?? '').trim();
     if (t.isEmpty) return null;
     if (!t.contains('@') || t.length > maxInquiryEmailLength) {
-      return 'Enter a valid email';
+      return tx('form.bad_email');
     }
     return null;
   }
 
   String? _validateMessage(String? v) {
     if ((v ?? '').trim().length > maxInquiryMessage) {
-      return 'Message is too long (max $maxInquiryMessage characters)';
+      return tx('form.long_message', {'max': maxInquiryMessage});
     }
     return null;
   }
@@ -99,9 +100,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = 'Could not send your request. Check your connection and try again.',
-        );
+        setState(() => _error = tx('form.failed'));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -124,12 +123,10 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     return Material(
       type: MaterialType.transparency,
       child: PublicPage(
-        header: const PageHeader(
-          eyebrow: 'Contact us',
-          title: 'Let’s talk about your tank',
-          intro:
-              'Tell us what you have in mind, or ask us anything about '
-              'keeping one.',
+        header: PageHeader(
+          eyebrow: tx('contact.eyebrow'),
+          title: tx('contact.title'),
+          intro: txOrNull('contact.intro'),
         ),
         child: context.isDesktop
             ? Row(
@@ -158,17 +155,14 @@ class _ContactPageState extends ConsumerState<ContactPage> {
       children: [
         const Icon(Icons.check_circle_outline, size: 64),
         const SizedBox(height: 16),
-        Text('Thank you!', style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          tx('contact.thanks'),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 8),
-        const Text(
-          'We have received your request and will contact you shortly.',
-          textAlign: TextAlign.center,
-        ),
+        Text(tx('contact.thanks_text'), textAlign: TextAlign.center),
         const SizedBox(height: 24),
-        OutlinedButton(
-          onPressed: _reset,
-          child: const Text('Send another request'),
-        ),
+        OutlinedButton(onPressed: _reset, child: Text(tx('contact.again'))),
       ],
     );
   }
@@ -181,7 +175,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
         children: [
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: tx('contact.name')),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
             validator: validateCustomerName,
@@ -189,7 +183,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _phone,
-            decoration: const InputDecoration(labelText: 'Phone / WhatsApp'),
+            decoration: InputDecoration(labelText: tx('contact.phone')),
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.telephoneNumber],
@@ -198,7 +192,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _email,
-            decoration: const InputDecoration(labelText: 'Email (optional)'),
+            decoration: InputDecoration(labelText: tx('contact.email')),
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
@@ -208,7 +202,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           DropdownButtonFormField<ServiceCategory>(
             isExpanded: true,
             initialValue: _service,
-            decoration: const InputDecoration(labelText: 'Service'),
+            decoration: InputDecoration(labelText: tx('contact.service')),
             items: [
               for (final s in ServiceCategory.values)
                 DropdownMenuItem(value: s, child: Text(s.label)),
@@ -218,8 +212,8 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _message,
-            decoration: const InputDecoration(
-              labelText: 'Message (optional)',
+            decoration: InputDecoration(
+              labelText: tx('contact.message'),
               alignLabelWithHint: true,
             ),
             minLines: 4,
@@ -252,7 +246,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Send request'),
+                : Text(tx('contact.submit')),
           ),
         ],
       ),
@@ -264,12 +258,6 @@ class _ContactPageState extends ConsumerState<ContactPage> {
 class _ContactDetails extends ConsumerWidget {
   const _ContactDetails();
 
-  static const _next = [
-    'We reply on the number you leave us.',
-    'We talk through your space, sizes and upkeep.',
-    'You get a layout idea and a clear quote.',
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
@@ -277,21 +265,21 @@ class _ContactDetails extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prefer to chat?', style: t.headlineSmall),
+        Text(tx('contact.chat_heading'), style: t.headlineSmall),
         const SizedBox(height: 8),
         ArrowLink(
-          label: 'WhatsApp ${SiteInfo.phoneDisplay}',
+          label: tx('contact.whatsapp', {'phone': SiteInfo.phoneDisplay}),
           onPressed: () => openWhatsAppChat(context, ref, planGreeting),
         ),
         ArrowLink(
-          label: 'See our tanks on Instagram',
+          label: tx('contact.instagram'),
           onPressed: () =>
               ref.read(urlOpenerProvider)(Uri.parse(SiteInfo.instagramUrl)),
         ),
         const SizedBox(height: 32),
-        Text('What happens next', style: t.headlineSmall),
+        Text(tx('contact.next_heading'), style: t.headlineSmall),
         const SizedBox(height: 16),
-        for (final (i, text) in _next.indexed)
+        for (var i = 1; i <= 3; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(
@@ -300,12 +288,15 @@ class _ContactDetails extends ConsumerWidget {
                 SizedBox(
                   width: 28,
                   child: Text(
-                    '${i + 1}',
+                    '$i',
                     style: t.titleMedium?.copyWith(color: scheme.primary),
                   ),
                 ),
                 Expanded(
-                  child: Text(text, style: t.bodyLarge?.copyWith(height: 1.5)),
+                  child: Text(
+                    tx('contact.next$i'),
+                    style: t.bodyLarge?.copyWith(height: 1.5),
+                  ),
                 ),
               ],
             ),

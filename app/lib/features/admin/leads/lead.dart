@@ -25,6 +25,7 @@ enum LeadStatus {
 enum LeadSource {
   inquiry('inquiry', 'Inquiry'),
   callback('callback', 'Callback'),
+  visitor('visitor', 'Visitor'),
   order('order', 'Cart order');
 
   const LeadSource(this.dbValue, this.label);

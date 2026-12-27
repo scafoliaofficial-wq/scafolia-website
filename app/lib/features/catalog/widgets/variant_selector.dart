@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../catalog_models.dart';
+import '../../../core/text/site_text.dart';
 
 /// The variant to pre-select: the first one that can be bought, else the first.
 Variant? defaultVariant(List<Variant> variants) {
@@ -40,7 +41,7 @@ class VariantSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Choose a size', style: textTheme.titleSmall),
+        Text(tx('item.choose_size'), style: textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -50,7 +51,7 @@ class VariantSelector extends StatelessWidget {
               ChoiceChip(
                 label: Text(
                   v.stockStatus == StockStatus.outOfStock
-                      ? '${v.label} · sold out'
+                      ? tx('item.size_sold_out', {'size': v.label})
                       : v.label,
                 ),
                 selected: v.id == selectedId,

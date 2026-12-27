@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../catalog_models.dart';
+import '../../../core/text/site_text.dart';
 
 /// Label, icon and colors for each stock state. Fixed semantic colors (not the
 /// editable brand theme) so green/amber/red always mean the same thing, with
@@ -19,20 +20,20 @@ class StockBadgeStyle {
   final Color foreground;
 
   static StockBadgeStyle of(StockStatus status) => switch (status) {
-    StockStatus.inStock => const StockBadgeStyle(
-      'In stock',
+    StockStatus.inStock => StockBadgeStyle(
+      tx('stock.in'),
       Icons.check_circle,
       Color(0xFF1B2E1B),
       Color(0xFFA9DB9B),
     ),
-    StockStatus.lowStock => const StockBadgeStyle(
-      'Only a few left',
+    StockStatus.lowStock => StockBadgeStyle(
+      tx('stock.low'),
       Icons.warning_amber_rounded,
       Color(0xFF38290D),
       Color(0xFFF3CC7C),
     ),
-    StockStatus.outOfStock => const StockBadgeStyle(
-      'Out of stock',
+    StockStatus.outOfStock => StockBadgeStyle(
+      tx('stock.out'),
       Icons.cancel,
       Color(0xFF3A1A18),
       Color(0xFFF4ADA6),

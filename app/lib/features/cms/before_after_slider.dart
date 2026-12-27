@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/text/site_text.dart';
+
 /// Compares two images: drag the handle (finger or mouse) to reveal more of
 /// [before] on the left or [after] on the right. Arrow keys also move it.
 class BeforeAfterSlider extends StatefulWidget {
@@ -59,12 +61,14 @@ class _BeforeAfterSliderState extends State<BeforeAfterSlider> {
           final w = c.maxWidth;
           return Semantics(
             slider: true,
-            label: 'Before and after comparison',
-            value: '${(_pos * 100).round()} percent before',
-            increasedValue:
-                '${((_pos + 0.1).clamp(0.0, 1.0) * 100).round()} percent before',
-            decreasedValue:
-                '${((_pos - 0.1).clamp(0.0, 1.0) * 100).round()} percent before',
+            label: tx('a11y.compare'),
+            value: tx('a11y.compare_value', {'percent': (_pos * 100).round()}),
+            increasedValue: tx('a11y.compare_value', {
+              'percent': ((_pos + 0.1).clamp(0.0, 1.0) * 100).round(),
+            }),
+            decreasedValue: tx('a11y.compare_value', {
+              'percent': ((_pos - 0.1).clamp(0.0, 1.0) * 100).round(),
+            }),
             focusable: true,
             focused: _focus.hasFocus,
             onIncrease: () => _nudge(0.1),
@@ -152,8 +156,16 @@ class _BeforeAfterSliderState extends State<BeforeAfterSlider> {
                             ),
                           ),
                         ),
-                      const Positioned(left: 8, top: 8, child: _Tag('Before')),
-                      const Positioned(right: 8, top: 8, child: _Tag('After')),
+                      Positioned(
+                        left: 8,
+                        top: 8,
+                        child: _Tag(tx('transformations.before')),
+                      ),
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: _Tag(tx('transformations.after')),
+                      ),
                     ],
                   ),
                 ),

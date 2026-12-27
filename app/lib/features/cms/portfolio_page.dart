@@ -10,6 +10,7 @@ import 'cms_repository.dart';
 import 'transformations_section.dart';
 import '../site/page_layout.dart';
 import '../../shared/sample_label.dart';
+import '../../core/text/site_text.dart';
 
 /// Portfolio grid with style filter chips; tapping a project opens a detail dialog.
 class PortfolioPage extends ConsumerStatefulWidget {
@@ -38,13 +39,11 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
       type: MaterialType.transparency,
       child: PublicPage(
         callToAction: true,
-        header: const PageHeader(
-          eyebrow: 'Portfolio',
-          title: 'Our work',
+        header: PageHeader(
+          eyebrow: tx('portfolio.eyebrow'),
+          title: tx('portfolio.title'),
           image: 'brand/gallery/driftwood-arch.webp',
-          intro:
-              'Planted aquariums, paludariums and terrariums, each grown for '
-              'the space it lives in.',
+          intro: txOrNull('portfolio.intro'),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +53,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('All'),
+                  label: Text(tx('portfolio.all')),
                   selected: _style == null,
                   onSelected: (_) => setState(() => _style = null),
                 ),
@@ -72,15 +71,15 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               error: (_, _) => SizedBox(
                 height: 240,
                 child: ErrorView(
-                  message: 'Could not load projects.',
+                  message: tx('portfolio.error'),
                   onRetry: () => ref.invalidate(portfolioProvider(_style)),
                 ),
               ),
               data: (list) => list.isEmpty
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 240,
                       child: EmptyView(
-                        message: 'No projects to show here yet.',
+                        message: tx('portfolio.empty'),
                         icon: Icons.photo_library_outlined,
                       ),
                     )
@@ -140,7 +139,7 @@ class _Grid extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (p.isSample) ...[
-                                const SampleLabel(text: 'Sample project'),
+                                SampleLabel(text: tx('sample.project')),
                                 const SizedBox(height: 4),
                               ],
                               Text(
@@ -196,7 +195,7 @@ Future<void> showProjectDetail(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (p.isSample) ...[
-                      const SampleLabel(text: 'Sample project details'),
+                      SampleLabel(text: tx('sample.project_detail')),
                       const SizedBox(height: 6),
                     ],
                     Text(
@@ -219,7 +218,7 @@ Future<void> showProjectDetail(
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Close'),
+                        child: Text(tx('portfolio.close')),
                       ),
                     ),
                   ],

@@ -4,19 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'meta_applier_stub.dart'
     if (dart.library.js_interop) 'meta_applier_web.dart'
     as impl;
+import '../text/site_text.dart';
 
-const siteName = 'ScaFolia';
-const _defaultDescription =
-    'Aquascaping, paludariums and terrariums. '
-    'Plants, fish and supplies.';
+String get siteName => tx('brand.name');
+String get _defaultDescription => tx('seo.default');
 
 /// What the browser tab and search engines should show for a page.
 class PageMeta {
-  const PageMeta({
-    required this.title,
-    this.description = _defaultDescription,
-    this.noindex = false,
-  });
+  PageMeta({required this.title, String? description, this.noindex = false})
+    : description = description ?? _defaultDescription;
 
   /// Just the page's own name, e.g. "Catalog". The site name is added.
   final String title;
@@ -70,62 +66,28 @@ PageMeta metaForPath(String path) {
       ? path.substring(0, path.length - 1)
       : path;
   if (p == '/admin' || p.startsWith('/admin/')) {
-    return const PageMeta(title: 'Admin', noindex: true);
+    return PageMeta(title: 'Admin', noindex: true);
   }
-  switch (p) {
-    case '/':
-      return const PageMeta(title: '');
-    case '/catalog':
-      return const PageMeta(
-        title: 'Catalog',
-        description:
-            'Browse goldfish, fish food, tanks and aquarium supplies. '
-            'See prices and what is in stock.',
+  if (p == '/') return PageMeta(title: '');
+  const pages = [
+    'catalog',
+    'portfolio',
+    'gallery',
+    'amc',
+    'about',
+    'reviews',
+    'contact',
+  ];
+  for (final page in pages) {
+    if (p == '/$page') {
+      return PageMeta(
+        title: tx('seo.$page.title'),
+        description: _clip(tx('seo.$page.text')),
       );
-    case '/portfolio':
-      return const PageMeta(
-        title: 'Portfolio',
-        description:
-            'Custom aquarium builds: Iwagumi, Dutch, goldfish biotope and '
-            'marine reef tanks we have set up for clients.',
-      );
-    case '/gallery':
-      return const PageMeta(
-        title: 'Gallery',
-        description:
-            'Photos and videos of planted aquariums, fish, aquatic plants and '
-            'terrariums by ScaFolia.',
-      );
-    case '/amc':
-      return const PageMeta(
-        title: 'Aquarium maintenance plans',
-        description:
-            'Annual maintenance plans to keep your aquarium healthy, '
-            'with regular visits and water checks.',
-      );
-    case '/about':
-      return const PageMeta(
-        title: 'About us',
-        description:
-            'Meet the founder and read about our experience, milestones '
-            'and press coverage.',
-      );
-    case '/reviews':
-      return const PageMeta(
-        title: 'Customer reviews',
-        description:
-            'What our customers say about our fish, tanks and service.',
-      );
-    case '/contact':
-      return const PageMeta(
-        title: 'Contact us',
-        description:
-            'Ask a question or request a quote for a custom aquarium. '
-            'We reply on phone or WhatsApp.',
-      );
+    }
   }
-  if (p.startsWith('/catalog/')) return const PageMeta(title: 'Catalog item');
-  return const PageMeta(title: 'Page not found', noindex: true);
+  if (p.startsWith('/catalog/')) return PageMeta(title: tx('seo.item.title'));
+  return PageMeta(title: tx('seo.not_found'), noindex: true);
 }
 
 /// Writes [meta] into the page. Replaced in tests; a no-op outside a browser.
@@ -149,7 +111,14 @@ class _PageTitleState extends ConsumerState<PageTitle> {
   @override
   void initState() {
     super.initState();
+    siteText.addListener(_apply);
     _apply();
+  }
+
+  @override
+  void dispose() {
+    siteText.removeListener(_apply);
+    super.dispose();
   }
 
   @override

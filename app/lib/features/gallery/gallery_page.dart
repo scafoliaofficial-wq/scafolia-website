@@ -8,6 +8,7 @@ import '../site/page_layout.dart';
 import 'gallery_items.dart';
 import 'gallery_models.dart';
 import 'gallery_viewer.dart';
+import '../../core/text/site_text.dart';
 
 /// Photos and videos from ScaFolia's Instagram, filtered by subject.
 class GalleryPage extends ConsumerStatefulWidget {
@@ -48,10 +49,10 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
       type: MaterialType.transparency,
       child: PublicPage(
         callToAction: true,
-        header: const PageHeader(
-          eyebrow: 'Gallery',
-          title: 'From our tanks',
-          intro: 'Aquascapes, plants and fish, photographed along the way.',
+        header: PageHeader(
+          eyebrow: tx('gallery.eyebrow'),
+          title: tx('gallery.title'),
+          intro: txOrNull('gallery.intro'),
           image: 'brand/gallery/dutch-colour-bed.webp',
           alignment: Alignment(0, 0.5),
         ),
@@ -63,7 +64,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('All'),
+                  label: Text(tx('gallery.all')),
                   selected: _group == null && !_videos,
                   onSelected: (_) => _filter(),
                 ),
@@ -74,7 +75,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
                     onSelected: (_) => _filter(group: g),
                   ),
                 ChoiceChip(
-                  label: const Text('Videos'),
+                  label: Text(tx('gallery.videos')),
                   selected: _videos,
                   onSelected: (_) => _filter(videos: true),
                 ),
@@ -110,7 +111,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
                 children: [
                   if (items.length > _shown)
                     PrimaryButton(
-                      label: 'Show more',
+                      label: tx('gallery.more'),
                       onPressed: () => setState(() => _shown += _step),
                     ),
                   OutlinedButton(
@@ -121,7 +122,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
                       minimumSize: const Size(48, 52),
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                     ),
-                    child: const Text('Follow on Instagram'),
+                    child: Text(tx('gallery.instagram')),
                   ),
                 ],
               ),

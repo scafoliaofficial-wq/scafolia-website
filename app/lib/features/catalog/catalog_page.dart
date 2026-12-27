@@ -15,6 +15,7 @@ import '../site/site_footer.dart';
 import 'catalog_providers.dart';
 import 'catalog_repository.dart';
 import 'widgets/item_card.dart';
+import '../../core/text/site_text.dart';
 
 /// How long to wait after the last keystroke before searching.
 const searchDebounce = Duration(milliseconds: 350);
@@ -89,14 +90,12 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       builder: (context, controller) => CustomScrollView(
         controller: controller,
         slivers: [
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: PageHeader(
-              eyebrow: 'Plants, fish & supplies',
-              title: 'The catalog',
+              eyebrow: tx('catalog.eyebrow'),
+              title: tx('catalog.title'),
               image: 'brand/gallery/night-garden.webp',
-              intro:
-                  'Healthy plants and livestock, hardscape and the equipment '
-                  'we use in our own builds.',
+              intro: txOrNull('catalog.intro'),
             ),
           ),
           SliverToBoxAdapter(
@@ -109,12 +108,12 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                     onChanged: _onSearchChanged,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search plants, fish and supplies',
+                      hintText: tx('catalog.search'),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: tx('catalog.clear_search'),
                               icon: const Icon(Icons.clear),
                               onPressed: () {
                                 _searchController.clear();
@@ -135,7 +134,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                       child: Row(
                         children: [
                           _chip(
-                            'All',
+                            tx('catalog.all'),
                             _categoryId == null,
                             () => setState(() => _categoryId = null),
                           ),
@@ -158,7 +157,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             loading: () => message(const LoadingView()),
             error: (e, st) => message(
               ErrorView(
-                message: 'We could not load the catalog. Please try again.',
+                message: tx('catalog.error'),
                 onRetry: () => ref.invalidate(listingProvider(_filter)),
               ),
             ),
@@ -166,13 +165,13 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                 ? message(
                     EmptyView(
                       message: _hasFilters
-                          ? 'No items match your search.'
-                          : 'No items in the catalog yet.',
+                          ? tx('catalog.no_match')
+                          : tx('catalog.empty'),
                       icon: Icons.search_off,
                       action: _hasFilters
                           ? OutlinedButton(
                               onPressed: _clearFilters,
-                              child: const Text('Clear filters'),
+                              child: Text(tx('catalog.clear_filters')),
                             )
                           : null,
                     ),

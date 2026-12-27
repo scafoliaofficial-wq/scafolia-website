@@ -30,83 +30,33 @@ import '../site/bubbles.dart';
 import '../site/page_layout.dart';
 import '../site/site_footer.dart';
 import '../theme/build_theme.dart';
+import 'hero_backdrop.dart';
+import '../../core/text/site_text.dart';
 
 // ===========================================================================
-// Copy. Wording is drawn from the client's own materials: the "Crafting
-// Nature" slogan, "Nature, design, harmony", "We craft living worlds that
-// inspire peace", and the five offerings on the brand banner. Edit here.
-// Products, figures, projects, plans and reviews come from the admin panel.
+// Copy. The original wording is in core/text/site_text_entries.dart, and the
+// admin can change all of it. Products, figures, projects, plans and reviews
+// have their own admin pages.
 // ===========================================================================
-
-const heroEyebrow = 'ScaFolia · Crafting Nature';
-const heroTitle = 'We craft living worlds that inspire peace.';
-const heroSubtitle =
-    'Planted aquariums, terrariums, vertical greens and water features, '
-    'designed, built and cared for by ScaFolia.';
 
 class _Offering {
-  const _Offering(this.name, this.text, this.service);
-  final String name;
-  final String text;
+  const _Offering(this._number, this.service);
+  final int _number;
+  String get name => tx('home.offering$_number.name');
+  String get text => tx('home.offering$_number.text');
   final ServiceCategory service;
 }
 
 /// The five offerings listed on the client's brand banner.
 const _offerings = [
-  _Offering(
-    'Aquariums',
-    'Planted nature, Iwagumi and Dutch layouts, from desk nanos to '
-        'statement tanks.',
-    ServiceCategory.customAquascapeBuild,
-  ),
-  _Offering(
-    'Terrariums',
-    'Closed and open glass gardens of moss, stone and small plants that ask '
-        'for very little care.',
-    ServiceCategory.paludariumTerrariumBuild,
-  ),
-  _Offering(
-    'Vertical greens',
-    'Living plant and moss walls that bring a calm green surface to rooms, '
-        'balconies and offices.',
-    ServiceCategory.general,
-  ),
-  _Offering(
-    'Water features',
-    'Paludariums and small water features where land plants meet moving '
-        'water.',
-    ServiceCategory.paludariumTerrariumBuild,
-  ),
-  _Offering(
-    'Hardscape',
-    'Stone and driftwood chosen and placed by hand: the structure every '
-        'layout grows from.',
-    ServiceCategory.customAquascapeBuild,
-  ),
+  _Offering(1, ServiceCategory.customAquascapeBuild),
+  _Offering(2, ServiceCategory.paludariumTerrariumBuild),
+  _Offering(3, ServiceCategory.general),
+  _Offering(4, ServiceCategory.paludariumTerrariumBuild),
+  _Offering(5, ServiceCategory.customAquascapeBuild),
 ];
 
-const _steps = [
-  (
-    'Share your space',
-    'Send a photo of the corner, wall or desk you have in mind, with rough '
-        'sizes and how much upkeep suits you.',
-  ),
-  (
-    'Design and quote',
-    'We sketch the hardscape and planting, pick livestock that fits, and '
-        'send a clear quote.',
-  ),
-  (
-    'Build and grow in',
-    'We set up, plant and cycle the tank, then let it settle before it is '
-        'handed over.',
-  ),
-  (
-    'Care that lasts',
-    'You get simple care notes, and a maintenance plan if you would rather '
-        'we keep it at its best.',
-  ),
-];
+const _stepCount = 4;
 
 // ===========================================================================
 // Design tokens for the home page
@@ -200,7 +150,7 @@ class _ZoomOnHover extends StatelessWidget {
 // 1. Hero: what ScaFolia is, one clear action
 // ---------------------------------------------------------------------------
 
-/// Full-bleed real tank photo with a coordinated entrance: the photo settles
+/// Full-bleed tank photo or video, chosen in the admin, with a coordinated entrance: the photo settles
 /// from a slight zoom while the eyebrow, headline, copy and actions rise in
 /// sequence. Starts on the first frame (as the HTML loader fades) and never
 /// waits for the image: until it arrives the frame is the brand black.
@@ -248,7 +198,7 @@ class _HeroState extends ConsumerState<_Hero>
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final mediaUrl = ref.watch(mediaUrlProvider);
+    final hero = ref.watch(homeHeroProvider).value;
     final mobile = context.isMobile;
     final screen = MediaQuery.sizeOf(context);
     // Most of the first screen, leaving a hint of the next section.
@@ -294,38 +244,16 @@ class _HeroState extends ConsumerState<_Hero>
               animation: media,
               builder: (context, child) =>
                   Transform.scale(scale: 1.1 - 0.1 * media.value, child: child),
-              child: AppNetworkImage(
-                url: mediaUrl(mobile ? SiteInfo.heroTall : SiteInfo.heroWide),
-                alignment: mobile
-                    ? const Alignment(0, 0.2)
-                    : const Alignment(0.3, -0.1),
-                placeholderColor: _ink,
-                semanticLabel:
-                    'A densely planted aquarium with red and green stem plants',
-              ),
+              // Null while loading: brand black, not a flash of the wrong photo.
+              child: hero == null
+                  ? const SizedBox.expand()
+                  : HeroMediaView(
+                      media: hero.mediaFor(phone: mobile),
+                      phone: mobile,
+                    ),
             ),
           ),
-          // Bottom-weighted shade: the text sits over the dark substrate.
-          // On phones the copy block is taller, so the shade starts higher.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: mobile
-                      ? const [0, 0.22, 0.5, 1]
-                      : const [0, 0.38, 0.72, 1],
-                  colors: const [
-                    Color(0x33010206),
-                    Color(0x14010206),
-                    Color(0xC7010206),
-                    Color(0xF5010206),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: HeroShade(phone: mobile)),
           const Positioned.fill(child: Bubbles()),
           ResponsiveContainer(
             child: Padding(
@@ -334,7 +262,7 @@ class _HeroState extends ConsumerState<_Hero>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  rise(eyebrow, const Eyebrow(heroEyebrow)),
+                  rise(eyebrow, Eyebrow(tx('home.hero.eyebrow'))),
                   const SizedBox(height: 16),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 820),
@@ -349,9 +277,10 @@ class _HeroState extends ConsumerState<_Hero>
                         // On wide screens, break where the phrase breathes
                         // instead of leaving "peace." alone on a line.
                         child: Text(
-                          mobile
-                              ? heroTitle
-                              : heroTitle.replaceFirst(' that', '\nthat'),
+                          !mobile && siteText.isOriginal('home.hero.title')
+                              ? tx('home.hero.title')
+                                    .replaceFirst(' that', '\nthat')
+                              : tx('home.hero.title'),
                           style: headlineStyle,
                         ),
                       ),
@@ -363,7 +292,7 @@ class _HeroState extends ConsumerState<_Hero>
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 540),
                       child: Text(
-                        heroSubtitle,
+                        tx('home.hero.subtitle'),
                         style: (mobile ? t.bodyLarge : t.titleMedium)?.copyWith(
                           color: Colors.white.withValues(alpha: 0.86),
                           height: 1.55,
@@ -386,7 +315,7 @@ class _HeroState extends ConsumerState<_Hero>
                           ),
                         ),
                         ArrowLink(
-                          label: 'Shop plants & supplies',
+                          label: tx('home.hero.shop_link'),
                           color: Colors.white,
                           onPressed: () => context.go('/catalog'),
                         ),
@@ -468,13 +397,10 @@ class _Offerings extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(
-            eyebrow: 'What we create',
-            title: 'Five ways to bring nature indoors',
-            intro:
-                'Every piece is planned around the space it lives in: the '
-                'light it gets, the view it frames and the time you want '
-                'to spend on it.',
+          SectionHeading(
+            eyebrow: tx('home.offerings.eyebrow'),
+            title: tx('home.offerings.title'),
+            intro: txOrNull('home.offerings.intro'),
           ),
           if (mobile)
             Column(
@@ -526,7 +452,9 @@ class _OfferingRow extends StatelessWidget {
         onTap: () => context.go(
           contactPath(
             offering.service,
-            "Hi, I'm interested in ${offering.name.toLowerCase()}.",
+            tx('home.offerings.message', {
+              'offering': offering.name.toLowerCase(),
+            }),
           ),
         ),
         child: AnimatedContainer(
@@ -587,7 +515,9 @@ class _OfferingRow extends StatelessWidget {
                     child: Icon(
                       Icons.arrow_outward,
                       color: scheme.primary,
-                      semanticLabel: 'Enquire about ${offering.name}',
+                      semanticLabel: tx('a11y.enquire', {
+                        'offering': offering.name,
+                      }),
                     ),
                   ),
                 ),
@@ -670,10 +600,10 @@ class _SelectedWork extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Selected work',
-            title: 'Layouts we have grown',
+            eyebrow: tx('home.work.eyebrow'),
+            title: tx('home.work.title'),
             trailing: ArrowLink(
-              label: 'See the full portfolio',
+              label: tx('home.work.link'),
               onPressed: () => context.go('/portfolio'),
             ),
           ),
@@ -733,10 +663,13 @@ class _ProjectTile extends ConsumerWidget {
                     ),
                   ),
                   if (project.isSample)
-                    const Positioned(
+                    Positioned(
                       top: 12,
                       left: 12,
-                      child: SampleLabel(text: 'Sample project', onDark: true),
+                      child: SampleLabel(
+                        text: tx('sample.project'),
+                        onDark: true,
+                      ),
                     ),
                   IgnorePointer(
                     child: AnimatedContainer(
@@ -828,10 +761,10 @@ class _FromOurTanks extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Gallery',
-            title: 'From our tanks',
+            eyebrow: tx('home.gallery.eyebrow'),
+            title: tx('home.gallery.title'),
             trailing: ArrowLink(
-              label: 'See all photos and videos',
+              label: tx('home.gallery.link'),
               onPressed: () => context.go('/gallery'),
             ),
           ),
@@ -868,7 +801,8 @@ class _Process extends StatelessWidget {
     final horizontal = context.isDesktop;
 
     Widget step(int i) {
-      final (title, text) = _steps[i];
+      final title = tx('home.step${i + 1}.title');
+      final text = tx('home.step${i + 1}.text');
       final number = Text(
         '${i + 1}',
         style: t.displaySmall?.copyWith(color: scheme.primary, height: 1),
@@ -912,22 +846,22 @@ class _Process extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(
-            eyebrow: 'How it works',
-            title: 'From a photo of your space to a tank that thrives',
+          SectionHeading(
+            eyebrow: tx('home.steps.eyebrow'),
+            title: tx('home.steps.title'),
           ),
           if (horizontal)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var i = 0; i < _steps.length; i++) ...[
+                for (var i = 0; i < _stepCount; i++) ...[
                   if (i > 0) const SizedBox(width: 40),
                   Expanded(child: step(i)),
                 ],
               ],
             )
           else
-            Column(children: [for (var i = 0; i < _steps.length; i++) step(i)]),
+            Column(children: [for (var i = 0; i < _stepCount; i++) step(i)]),
         ],
       ),
     );
@@ -951,10 +885,10 @@ class _Statement extends ConsumerWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Eyebrow('Our approach'),
+        Eyebrow(tx('home.approach.eyebrow')),
         const SizedBox(height: 20),
         Text(
-          'Nature, design, harmony.',
+          tx('home.approach.title'),
           style: (mobile ? t.displaySmall : t.displayMedium)?.copyWith(
             color: Colors.white,
           ),
@@ -963,11 +897,7 @@ class _Statement extends ConsumerWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
-            'ScaFolia began with aquascaping: shaping stone, wood and plants '
-            'into small landscapes under water. The same eye now goes into '
-            'terrariums, paludariums and living walls. We choose hardy '
-            'plants that suit your light, build with care for the animals '
-            'that will live there, and stay on hand once it is set up.',
+            tx('home.approach.text'),
             style: t.bodyLarge?.copyWith(
               color: Colors.white.withValues(alpha: 0.8),
               height: 1.7,
@@ -980,7 +910,7 @@ class _Statement extends ConsumerWidget {
         ],
         const SizedBox(height: 32),
         ArrowLink(
-          label: 'About ScaFolia',
+          label: tx('home.approach.link'),
           color: _gold,
           onPressed: () => context.go('/about'),
         ),
@@ -996,9 +926,7 @@ class _Statement extends ConsumerWidget {
           child: AppNetworkImage(
             url: mediaUrl(SiteInfo.bannerVertical),
             placeholderColor: _ink,
-            semanticLabel:
-                'ScaFolia brand artwork: Crafting Nature. Aquascaping, '
-                'terrariums, landscapes and living spaces',
+            semanticLabel: tx('a11y.banner'),
           ),
         ),
       ),
@@ -1056,7 +984,7 @@ class _Figures extends StatelessWidget {
         ),
         if (anySample) ...[
           const SizedBox(height: 16),
-          const SampleLabel(text: 'Sample figures', onDark: true),
+          SampleLabel(text: tx('sample.figures'), onDark: true),
         ],
       ],
     );
@@ -1082,13 +1010,11 @@ class _CarePlans extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Care plans',
-            title: 'Kept at its best, visit after visit',
-            intro:
-                'Planted tanks change every week. A care plan keeps the water '
-                'healthy, the plants trimmed and the glass clear.',
+            eyebrow: tx('home.care.eyebrow'),
+            title: tx('home.care.title'),
+            intro: txOrNull('home.care.intro'),
             trailing: ArrowLink(
-              label: 'Compare all plans',
+              label: tx('home.care.link'),
               onPressed: () => context.go('/amc'),
             ),
           ),
@@ -1129,7 +1055,7 @@ class _PlanCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (tier.isSample) ...[
-              const SampleLabel(text: 'Sample plan'),
+              SampleLabel(text: tx('sample.plan')),
               const SizedBox(height: 12),
             ],
             Text(tier.name, style: t.headlineSmall),
@@ -1156,7 +1082,7 @@ class _PlanCard extends StatelessWidget {
             const Spacer(),
             const SizedBox(height: 8),
             ArrowLink(
-              label: 'Ask about this plan',
+              label: tx('home.care.ask'),
               onPressed: () => context.go(amcEnquiryPath(tier)),
             ),
           ],
@@ -1189,11 +1115,11 @@ class _Shop extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Plants & supplies',
-            title: 'Build your own, with what we use',
-            intro: 'The plants, stone, wood and equipment from our own builds.',
+            eyebrow: tx('home.shop.eyebrow'),
+            title: tx('home.shop.title'),
+            intro: txOrNull('home.shop.intro'),
             trailing: ArrowLink(
-              label: 'Open the catalog',
+              label: tx('home.shop.link'),
               onPressed: () => context.go('/catalog'),
             ),
           ),
@@ -1252,31 +1178,11 @@ class _Shop extends ConsumerWidget {
 // Keeper's notes: general fishkeeping advice, useful before buying anything
 // ---------------------------------------------------------------------------
 
-const _notes = [
-  (
-    Icons.water_drop_outlined,
-    'Cycle before you stock',
-    'Let a new tank run for four to six weeks so helpful bacteria can '
-        'settle. Add fish once ammonia and nitrite both test at zero.',
-  ),
-  (
-    Icons.wb_sunny_outlined,
-    'Go easy on the light',
-    'Six to eight hours a day suits most planted tanks. Longer days tend to '
-        'feed algae rather than plants.',
-  ),
-  (
-    Icons.event_repeat_outlined,
-    'Little and often',
-    'Change about a quarter of the water each week. Treat new water for '
-        'chlorine and match the tank temperature.',
-  ),
-  (
-    Icons.groups_outlined,
-    'Keep them company',
-    'Tetras and other shoaling fish feel safe in numbers. In groups of six '
-        'or more they are calmer and show better colour.',
-  ),
+const _noteIcons = [
+  Icons.water_drop_outlined,
+  Icons.wb_sunny_outlined,
+  Icons.event_repeat_outlined,
+  Icons.groups_outlined,
 ];
 
 class _KeeperNotes extends StatelessWidget {
@@ -1290,16 +1196,15 @@ class _KeeperNotes extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(
-            eyebrow: 'Keeper’s notes',
-            title: 'Happy fish start with calm water',
-            intro:
-                'Four habits that make the biggest difference to a new tank.',
+          SectionHeading(
+            eyebrow: tx('home.notes.eyebrow'),
+            title: tx('home.notes.title'),
+            intro: txOrNull('home.notes.intro'),
           ),
           EqualHeightGrid(
             columns: context.responsive(mobile: 1, tablet: 2, desktop: 4),
             children: [
-              for (final (icon, title, text) in _notes)
+              for (final (i, icon) in _noteIcons.indexed)
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
@@ -1312,9 +1217,15 @@ class _KeeperNotes extends StatelessWidget {
                     children: [
                       Icon(icon, size: 28, color: scheme.secondary),
                       const SizedBox(height: 20),
-                      Text(title, style: t.headlineSmall),
+                      Text(
+                        tx('home.note${i + 1}.title'),
+                        style: t.headlineSmall,
+                      ),
                       const SizedBox(height: 10),
-                      Text(text, style: t.bodyMedium?.copyWith(height: 1.6)),
+                      Text(
+                        tx('home.note${i + 1}.text'),
+                        style: t.bodyMedium?.copyWith(height: 1.6),
+                      ),
                     ],
                   ),
                 ),
@@ -1343,14 +1254,11 @@ class _Voices extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeading(
-            eyebrow: 'Reviews',
-            title: 'In clients’ words',
-            intro: allSample
-                ? 'Sample reviews, shown to demonstrate this section until '
-                      'real ones are approved.'
-                : null,
+            eyebrow: tx('home.reviews.eyebrow'),
+            title: tx('home.reviews.title'),
+            intro: allSample ? tx('home.reviews.sample_intro') : null,
             trailing: ArrowLink(
-              label: 'Read all reviews',
+              label: tx('home.reviews.link'),
               onPressed: () => context.go('/reviews'),
             ),
           ),

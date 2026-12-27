@@ -9,8 +9,10 @@ import 'analytics/forecast_page.dart';
 import 'cms/about_admin_page.dart';
 import 'cms/amc_admin_page.dart';
 import 'cms/cms_home_page.dart';
+import 'cms/hero_admin_page.dart';
 import 'cms/home_video_admin_page.dart';
 import 'cms/portfolio_admin_page.dart';
+import 'cms/site_text_admin_page.dart';
 import 'cms/transformations_admin_page.dart';
 import 'dashboard/dashboard_page.dart';
 import 'inventory/categories_page.dart';
@@ -22,6 +24,10 @@ import 'mfa_pages.dart';
 import 'orders/lead_order.dart';
 import 'orders/order_detail_page.dart';
 import 'orders/orders_page.dart';
+import 'quotations/clients_page.dart';
+import 'quotations/quotation_detail_page.dart';
+import 'quotations/quotation_editor_page.dart';
+import 'quotations/quotations_page.dart';
 import 'reviews/admin_reviews_page.dart';
 
 // This library is imported with `deferred as admin` in core/router.dart, so
@@ -65,6 +71,24 @@ Widget buildAdminScreen(AdminScreen screen, GoRouterState state) {
       return NewOrderPage(leadId: state.uri.queryParameters['lead']);
     case AdminScreen.orderDetail:
       return OrderDetailPage(orderId: state.pathParameters['id']!);
+    case AdminScreen.quotations:
+      return const QuotationsPage();
+    case AdminScreen.quotationNew:
+      return QuotationEditorPage(
+        // A fresh form for each starting point.
+        key: ValueKey(state.uri.toString()),
+        copyId: state.uri.queryParameters['copy'],
+        clientId: state.uri.queryParameters['client'],
+      );
+    case AdminScreen.quotationClients:
+      return const ClientsPage();
+    case AdminScreen.quotationDetail:
+      return QuotationDetailPage(id: state.pathParameters['id']!);
+    case AdminScreen.quotationEdit:
+      return QuotationEditorPage(
+        key: ValueKey(state.uri.toString()),
+        id: state.pathParameters['id'],
+      );
     case AdminScreen.reviews:
       return const AdminReviewsPage();
     case AdminScreen.cms:
@@ -79,5 +103,9 @@ Widget buildAdminScreen(AdminScreen screen, GoRouterState state) {
       return const TransformationsAdminPage();
     case AdminScreen.cmsHomeVideo:
       return const HomeVideoAdminPage();
+    case AdminScreen.cmsHero:
+      return const HeroAdminPage();
+    case AdminScreen.cmsText:
+      return const SiteTextAdminPage();
   }
 }

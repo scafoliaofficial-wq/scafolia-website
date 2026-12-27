@@ -55,7 +55,8 @@ void main() {
     test('matches each page', () {
       expect(adminIndexFor('/admin'), 0);
       expect(adminIndexFor('/admin/inventory'), 1);
-      expect(adminIndexFor('/admin/cms'), 5);
+      expect(adminIndexFor('/admin/quotations/7/edit'), 4);
+      expect(adminIndexFor('/admin/cms'), 6);
     });
     test('nested pages belong to their section; Dashboard is exact only', () {
       expect(adminIndexFor('/admin/leads/123'), 2);
@@ -99,10 +100,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'CMS'));
+    await tester.tap(find.widgetWithText(ListTile, 'Website change'));
     await tester.pumpAndSettle();
     expect(find.byType(CmsHomePage), findsOneWidget);
-    expect(find.widgetWithText(AppBar, 'CMS'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Website change'), findsOneWidget);
   });
 
   testWidgets('public shell is not shown around admin pages', (tester) async {

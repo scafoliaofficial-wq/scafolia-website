@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 
-const priceOnRequestLabel = 'Price on Request';
+import 'text/site_text.dart';
+
+String get priceOnRequestLabel => tx('price.on_request');
 
 /// Indian rupee amount with lakh/crore grouping: 125000 -> ₹1,25,000.
 /// Whole amounts show no decimals; fractional amounts show two (₹99.50).
@@ -26,7 +28,7 @@ String priceLabel(
 }) {
   if (priceOnRequest || price == null) return priceOnRequestLabel;
   final text = formatInr(price);
-  return from ? 'From $text' : text;
+  return from ? tx('price.from', {'price': text}) : text;
 }
 
 /// Lowest visible price across variants, or null when none has a numeric price.

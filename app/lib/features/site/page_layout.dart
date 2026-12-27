@@ -48,7 +48,10 @@ class SectionHeading extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 12)],
+        if ((eyebrow ?? '').isNotEmpty) ...[
+          Eyebrow(eyebrow!),
+          const SizedBox(height: 12),
+        ],
         Text(title, style: context.isMobile ? t.headlineLarge : t.displaySmall),
         if (intro != null) ...[
           const SizedBox(height: 16),
@@ -171,8 +174,10 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Eyebrow(eyebrow),
-                const SizedBox(height: 12),
+                if (eyebrow.isNotEmpty) ...[
+                  Eyebrow(eyebrow),
+                  const SizedBox(height: 12),
+                ],
                 Semantics(
                   header: true,
                   child: Text(

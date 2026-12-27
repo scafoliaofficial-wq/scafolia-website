@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/text/site_text.dart';
+
 /// Centered spinner for pages that are loading.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.message});
@@ -24,13 +26,10 @@ class LoadingView extends StatelessWidget {
 ///
 /// Never shows raw exception text to visitors: pass a human [message].
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    this.message = 'Something went wrong. Please try again.',
-    this.onRetry,
-  });
+  const ErrorView({super.key, this.message, this.onRetry});
 
-  final String message;
+  /// A general message when null.
+  final String? message;
   final VoidCallback? onRetry;
 
   @override
@@ -38,13 +37,13 @@ class ErrorView extends StatelessWidget {
     return _StateMessage(
       icon: Icons.error_outline,
       iconColor: Theme.of(context).colorScheme.error,
-      message: message,
+      message: message ?? tx('general.error'),
       action: onRetry == null
           ? null
           : FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(tx('general.retry')),
             ),
     );
   }
@@ -54,12 +53,13 @@ class ErrorView extends StatelessWidget {
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
-    this.message = 'Nothing to show yet.',
+    this.message,
     this.icon = Icons.inbox_outlined,
     this.action,
   });
 
-  final String message;
+  /// A general message when null.
+  final String? message;
   final IconData icon;
 
   /// Optional button, e.g. "Clear filters".
@@ -70,7 +70,7 @@ class EmptyView extends StatelessWidget {
     return _StateMessage(
       icon: icon,
       iconColor: Theme.of(context).colorScheme.outline,
-      message: message,
+      message: message ?? tx('general.empty'),
       action: action,
     );
   }

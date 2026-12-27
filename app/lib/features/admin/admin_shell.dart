@@ -9,12 +9,25 @@ import 'leads/leads_repository.dart';
 
 /// Admin menu, in order.
 const adminDestinations = <NavDestination>[
-  NavDestination('Dashboard', '/admin', Icons.dashboard_outlined),
-  NavDestination('Inventory', '/admin/inventory', Icons.inventory_2_outlined),
-  NavDestination('Leads', '/admin/leads', Icons.contact_phone_outlined),
-  NavDestination('Orders', '/admin/orders', Icons.receipt_long_outlined),
-  NavDestination('Reviews', '/admin/reviews', Icons.star_outline),
-  NavDestination('CMS', '/admin/cms', Icons.edit_note_outlined),
+  NavDestination.fixed('Dashboard', '/admin', Icons.dashboard_outlined),
+  NavDestination.fixed(
+    'Inventory',
+    '/admin/inventory',
+    Icons.inventory_2_outlined,
+  ),
+  NavDestination.fixed('Leads', '/admin/leads', Icons.contact_phone_outlined),
+  NavDestination.fixed('Orders', '/admin/orders', Icons.receipt_long_outlined),
+  NavDestination.fixed(
+    'Quotations',
+    '/admin/quotations',
+    Icons.request_quote_outlined,
+  ),
+  NavDestination.fixed('Reviews', '/admin/reviews', Icons.star_outline),
+  NavDestination.fixed(
+    'Website change',
+    '/admin/cms',
+    Icons.edit_note_outlined,
+  ),
 ];
 
 /// Index of the menu entry that [location] belongs to, or -1.

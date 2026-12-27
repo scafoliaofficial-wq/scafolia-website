@@ -46,6 +46,7 @@ dependencies:
   json_annotation: ^4.12.0
   web: ^1.1.2
   crypto: ^3.0.8
+  pdf: ^3.14.0
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +72,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Printed on the quotation PDFs made in the admin; downloaded only then.
+  assets:
+    - assets/quotation/logo.jpg
 
   # Display serif for headings, matching the brand wordmark (SIL Open Font
   # License, see assets/fonts/OFL.txt). Body text keeps the default font.

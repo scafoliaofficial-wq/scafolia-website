@@ -9,6 +9,7 @@ import '../leads/inquiry_models.dart'
 import 'review_models.dart';
 import 'review_repository.dart';
 import 'widgets/star_rating.dart';
+import '../../core/text/site_text.dart';
 
 /// Opens the "Write a review" form as a bottom sheet (REV-04).
 Future<void> showReviewForm(BuildContext context) {
@@ -52,16 +53,16 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
 
   String? _validateCity(String? v) {
     final t = (v ?? '').trim();
-    if (t.isEmpty) return 'Please enter your city';
-    if (t.length > 100) return 'City is too long';
+    if (t.isEmpty) return tx('review_form.no_city');
+    if (t.length > 100) return tx('review_form.long_city');
     return null;
   }
 
   String? _validateComment(String? v) {
     final t = (v ?? '').trim();
-    if (t.isEmpty) return 'Please write a few words about your experience';
+    if (t.isEmpty) return tx('review_form.no_comment');
     if (t.length > maxReviewComment) {
-      return 'Review is too long (max $maxReviewComment characters)';
+      return tx('review_form.long_comment', {'max': maxReviewComment});
     }
     return null;
   }
@@ -91,9 +92,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = 'Could not send your review. Check your connection and try again.',
-        );
+        setState(() => _error = tx('review_form.failed'));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -118,18 +117,15 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       const Icon(Icons.check_circle_outline, size: 48),
       const SizedBox(height: 12),
       Text(
-        'Thank you for your review!',
+        tx('review_form.thanks'),
         style: Theme.of(context).textTheme.titleMedium,
       ),
       const SizedBox(height: 8),
-      const Text(
-        'It is pending approval and will appear on the site once we have checked it.',
-        textAlign: TextAlign.center,
-      ),
+      Text(tx('review_form.thanks_text'), textAlign: TextAlign.center),
       const SizedBox(height: 16),
       FilledButton(
         onPressed: () => Navigator.of(context).maybePop(),
-        child: const Text('Close'),
+        child: Text(tx('review_form.close')),
       ),
     ],
   );
@@ -142,7 +138,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Write a review', style: theme.textTheme.titleLarge),
+          Text(tx('review_form.title'), style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),
           Center(
             child: StarRatingInput(
@@ -154,11 +150,11 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
             ),
           ),
           if (_ratingMissing)
-            Center(child: const FormErrorText('Please choose a rating')),
+            Center(child: FormErrorText(tx('review_form.no_rating'))),
           const SizedBox(height: 8),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Your name'),
+            decoration: InputDecoration(labelText: tx('review_form.name')),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
             validator: validateCustomerName,
@@ -166,7 +162,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _city,
-            decoration: const InputDecoration(labelText: 'City'),
+            decoration: InputDecoration(labelText: tx('review_form.city')),
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.addressCity],
             validator: _validateCity,
@@ -174,7 +170,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           const SizedBox(height: 12),
           DropdownButtonFormField<ServiceCategory>(
             initialValue: _service,
-            decoration: const InputDecoration(labelText: 'Service'),
+            decoration: InputDecoration(labelText: tx('review_form.service')),
             items: [
               for (final s in ServiceCategory.values)
                 DropdownMenuItem(value: s, child: Text(s.label)),
@@ -184,7 +180,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _comment,
-            decoration: const InputDecoration(labelText: 'Your review'),
+            decoration: InputDecoration(labelText: tx('review_form.comment')),
             minLines: 3,
             maxLines: 6,
             validator: _validateComment,
@@ -202,7 +198,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Submit review'),
+                : Text(tx('review_form.submit')),
           ),
         ],
       ),

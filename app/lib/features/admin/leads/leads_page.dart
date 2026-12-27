@@ -19,9 +19,12 @@ class LeadsPage extends ConsumerStatefulWidget {
 class _LeadsPageState extends ConsumerState<LeadsPage> {
   LeadStatus? _status; // null = all statuses
   bool _unreadOnly = false;
+  bool _visitorsOnly = false;
 
   bool _matches(Lead l) =>
-      (_status == null || l.status == _status) && (!_unreadOnly || l.isUnread);
+      (_status == null || l.status == _status) &&
+      (!_unreadOnly || l.isUnread) &&
+      (!_visitorsOnly || l.source == LeadSource.visitor);
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +138,14 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
                     selected: _status == s,
                     onSelected: (_) => setState(() => _status = s),
                   ),
+                FilterChip(
+                  key: const Key('visitors-only'),
+                  label: Text(
+                    'Visitors (${all.where((l) => l.source == LeadSource.visitor).length})',
+                  ),
+                  selected: _visitorsOnly,
+                  onSelected: (v) => setState(() => _visitorsOnly = v),
+                ),
                 FilterChip(
                   key: const Key('unread-only'),
                   label: Text(
