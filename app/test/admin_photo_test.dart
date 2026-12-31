@@ -194,7 +194,9 @@ void main() {
     expect(_scale(tester), greaterThan(1.5));
     final close = find.byTooltip('Close');
     expect(close.hitTestable(), findsOneWidget);
-    expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
+    // The tap area, which is larger than the visible button.
+    final button = find.ancestor(of: close, matching: find.byType(IconButton));
+    expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
 
     await _pinch(tester, center, 400, 40);
     expect(_scale(tester), moreOrLessEquals(1, epsilon: 0.001));

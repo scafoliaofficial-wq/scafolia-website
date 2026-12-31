@@ -207,7 +207,7 @@ void main() {
             ms('c', 'C', 1, 0),
           ];
         final all = await db.repo.milestones();
-        await db.repo.moveMilestone(all, 2, -1);
+        await db.repo.moveMilestone(all, 2, 1);
         expect(
           db.milestones.firstWhere((m) => m['id'] == 'c')['sort_order'],
           1,
@@ -222,7 +222,7 @@ void main() {
       final db = Db();
       final all = await db.repo.milestones();
       await db.repo.moveMilestone(all, 0, -1);
-      await db.repo.moveMilestone(all, 1, 1);
+      await db.repo.moveMilestone(all, all.length - 1, all.length);
       expect(db.writes, isEmpty);
     });
     test('zero changed rows is an error', () async {
