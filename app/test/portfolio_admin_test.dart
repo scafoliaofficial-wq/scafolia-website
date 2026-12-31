@@ -14,6 +14,8 @@ import 'package:goldfish_aquarium/features/cms/cms_models.dart';
 import 'package:goldfish_aquarium/shared/admin_image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers.dart';
+
 class FakeBackend implements StorageBackend {
   @override
   Future<void> upload({
@@ -251,6 +253,42 @@ void main() {
     expect(find.text('Dutch · 6 ft · Hidden'), findsOneWidget);
   });
 
+  testWidgets('dragging a row changes and saves the order', (tester) async {
+    final db = Db()
+      ..rows = [
+        for (final (i, t) in ['A', 'B', 'C', 'D'].indexed) proj(t, 'P$t', i),
+      ];
+    await pump(tester, db);
+    Finder row(String id) => find.byKey(Key('project-$id'));
+    String shown() {
+      final rows = ['A', 'B', 'C', 'D'];
+      double y(String r) => tester.getTopLeft(find.text('P$r')).dy;
+      return (rows..sort((a, b) => y(a).compareTo(y(b)))).join();
+    }
+
+    final step =
+        tester.getTopLeft(row('B')).dy - tester.getTopLeft(row('A')).dy;
+    expect(find.byTooltip('Move up'), findsNothing);
+    await dragRow(tester, row('C'), -step);
+    expect(shown(), 'ACBD');
+    await dragRow(tester, row('D'), -3 * step);
+    expect(shown(), 'DACB');
+    expect(
+      {for (final r in db.rows) r['id']: r['sort_order']},
+      {'D': 0, 'A': 1, 'C': 2, 'B': 3},
+    );
+  });
+
+  testWidgets('a move that cannot be saved goes back', (tester) async {
+    final db = Db();
+    await pump(tester, db);
+    db.fail = true;
+    await dragRow(tester, find.byKey(const Key('project-a')), 110);
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(y('Koi pond'), lessThan(y('Nano reef')));
+    expect(find.textContaining('Could not save'), findsOneWidget);
+  });
+
   testWidgets('removing the photo clears the image path', (tester) async {
     final db = Db()..rows = [proj('a', 'Koi', 0, image: 'cms/x.webp')];
     await pump(tester, db);
@@ -271,13 +309,7 @@ void main() {
   testWidgets('move down swaps order', (tester) async {
     final db = Db();
     await pump(tester, db);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('project-a')),
-        matching: find.byTooltip('Move down'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await dragRow(tester, find.byKey(const Key('project-a')), 110);
     double y(String t) => tester.getTopLeft(find.text(t)).dy;
     expect(y('Nano reef'), lessThan(y('Koi pond')));
   });

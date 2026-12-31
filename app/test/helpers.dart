@@ -14,6 +14,8 @@ import 'package:goldfish_aquarium/features/admin/reviews/admin_reviews_repositor
 import 'package:goldfish_aquarium/features/admin/mfa_repository.dart';
 import 'package:goldfish_aquarium/features/cms/cms_repository.dart';
 import 'package:goldfish_aquarium/features/reviews/review_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A catalog with nothing in it (or the given rows), so no test hits the network.
 class FakeCatalogSource implements CatalogSource {
@@ -139,3 +141,19 @@ List<Override> fakeBackendOverrides({
   ),
   mediaUrlProvider.overrideWithValue((path) => 'https://cdn.test/$path'),
 ];
+
+/// Drags the handle of admin list row [row] up (negative) or down by [dy].
+Future<void> dragRow(WidgetTester tester, Finder row, double dy) async {
+  final handle = find.descendant(
+    of: row,
+    matching: find.byIcon(Icons.drag_indicator),
+  );
+  final finger = await tester.startGesture(tester.getCenter(handle));
+  await tester.pump(const Duration(milliseconds: 100));
+  for (var i = 0; i < 10; i++) {
+    await finger.moveBy(Offset(0, dy / 10));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await finger.up();
+  await tester.pumpAndSettle();
+}

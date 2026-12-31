@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'quotation_models.dart';
 import 'quotations_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// Edits the address and phone printed on every quotation, and the notes and
 /// terms a new one starts with.
@@ -86,6 +87,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: c,
             minLines: lines,
             maxLines: lines == 1 ? 1 : 8,

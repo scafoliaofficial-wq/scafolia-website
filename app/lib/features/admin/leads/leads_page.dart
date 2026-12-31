@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../widgets/admin_data_table.dart';
 import 'lead.dart';
 import 'leads_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/leads`: every inquiry, callback request and old cart order, newest first.
 /// Unread leads are bold with a dot.
@@ -64,7 +65,10 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
           ],
         ),
       ),
-      AdminColumn(label: 'Phone', cell: (l) => SelectableText(l.phone)),
+      AdminColumn(
+        label: 'Phone',
+        cell: (l) => SelectableText(contextMenuBuilder: touchTextMenu, l.phone),
+      ),
       AdminColumn(
         label: 'Service',
         sortValue: (l) => l.service,

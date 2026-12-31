@@ -12,6 +12,7 @@ import '../dashboard/dashboard_repository.dart';
 import '../inventory/admin_inventory_repository.dart';
 import 'order_detail.dart';
 import 'orders_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/orders/:id`: the order, its lines, and (for drafts) the
 /// "Confirm & Fulfill" button that takes the stock.
@@ -146,7 +147,10 @@ class _BodyState extends ConsumerState<_Body> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SelectableText('Phone: ${o.phone}'),
+                      SelectableText(
+                        contextMenuBuilder: touchTextMenu,
+                        'Phone: ${o.phone}',
+                      ),
                       Text('Created: ${date.format(o.createdAt)}'),
                       if (o.fulfilledAt != null)
                         Text('Fulfilled: ${date.format(o.fulfilledAt!)}'),
@@ -278,6 +282,7 @@ class _ReceiptSection extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: SelectableText(
+                      contextMenuBuilder: touchTextMenu,
                       r.text,
                       key: const Key('receipt-text'),
                     ),

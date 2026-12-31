@@ -5,7 +5,8 @@ import '../../core/responsive.dart';
 import '../../core/site_info.dart';
 import '../../shared/url_opener.dart';
 import '../site/page_layout.dart';
-import 'gallery_items.dart';
+import '../cms/cms_repository.dart';
+import '../../shared/state_views.dart';
 import 'gallery_models.dart';
 import 'gallery_viewer.dart';
 import '../../core/text/site_text.dart';
@@ -34,8 +35,9 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final gallery = ref.watch(galleryProvider).value;
     final items = [
-      for (final g in galleryItems)
+      for (final g in gallery ?? const <GalleryItem>[])
         if (_videos ? g.isVideo : _group == null || g.group == _group) g,
     ];
     final visible = items.take(_shown).toList();
@@ -82,6 +84,10 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
               ],
             ),
             const SizedBox(height: 24),
+            if (gallery == null)
+              const SizedBox(height: 240, child: LoadingView())
+            else if (items.isEmpty)
+              Text(tx('gallery.empty')),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

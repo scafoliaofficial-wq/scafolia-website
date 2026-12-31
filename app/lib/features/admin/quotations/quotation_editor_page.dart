@@ -8,10 +8,12 @@ import '../../../shared/customer_validation.dart';
 import '../../../shared/state_views.dart';
 import '../orders/order_models.dart' show OrderableItem;
 import '../orders/orders_repository.dart' show orderableItemsProvider;
+import '../../../shared/paste_cleanup.dart';
 import 'clients_page.dart' show clientSubtitle;
 import 'quotation_line_dialog.dart';
 import 'quotation_models.dart';
 import 'quotations_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/quotations/new` and `/admin/quotations/:id/edit`.
 ///
@@ -232,6 +234,7 @@ class _EditorState extends ConsumerState<_Editor> {
     String? Function(String?)? validator,
     bool live = false,
   }) => TextFormField(
+    contextMenuBuilder: touchTextMenu,
     key: Key(key),
     controller: c,
     // Clears a message as soon as the field is fixed.
@@ -240,6 +243,7 @@ class _EditorState extends ConsumerState<_Editor> {
     maxLines: lines == 1 ? 1 : 10,
     maxLength: max,
     keyboardType: type ?? (lines > 1 ? TextInputType.multiline : null),
+    inputFormatters: type == TextInputType.phone ? phoneInput : null,
     decoration: InputDecoration(
       labelText: label,
       helperText: helper,
@@ -578,6 +582,7 @@ class _ClientPickerState extends ConsumerState<_ClientPicker> {
         child: Column(
           children: [
             TextField(
+              contextMenuBuilder: touchTextMenu,
               autofocus: true,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),

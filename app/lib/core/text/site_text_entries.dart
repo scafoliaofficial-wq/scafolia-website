@@ -1,5 +1,3 @@
-import '../../features/gallery/gallery_items.dart';
-
 enum SiteTextKind { line, paragraph, link, phone }
 
 /// One text of the public site.
@@ -521,20 +519,17 @@ final siteTextGroups = <SiteTextGroup>[
     _E('gallery.group.fish', 'Filter: fish', 'Fish & shrimp'),
     _E('gallery.group.terrariums', 'Filter: terrariums', 'Terrariums'),
     _E('gallery.videos', 'Filter: videos', 'Videos'),
+    _E(
+      'gallery.empty',
+      'Shown when nothing is there',
+      'New photos are on their way.',
+    ),
     _E('gallery.more', 'Show more button', 'Show more'),
     _E('gallery.instagram', 'Instagram button', 'Follow on Instagram'),
     _E('gallery.position', 'Position in the viewer', '{number} of {total}'),
     _E('gallery.close', 'Close button', 'Close'),
     _E('gallery.previous', 'Previous button', 'Previous'),
     _E('gallery.next', 'Next button', 'Next'),
-  ]),
-  SiteTextGroup('Gallery captions', [
-    for (final g in galleryItems)
-      SiteTextEntry(
-        'gallery.item.${g.name}',
-        '${g.isVideo ? 'Video' : 'Photo'}: ${g.originalCaption}',
-        g.originalCaption,
-      ),
   ]),
   const SiteTextGroup('Care plans page', [
     _E('amc.eyebrow', 'Small line above', 'Care plans', optional: true),
@@ -804,8 +799,6 @@ final siteTextGroups = <SiteTextGroup>[
     _E('sample.project', 'On projects', 'Sample project'),
     _E('sample.project_detail', 'On open projects', 'Sample project details'),
     _E('sample.images', 'On before & after', 'Sample images'),
-    _E('sample.figure', 'On one figure', 'Sample figure'),
-    _E('sample.figures', 'On the home page figures', 'Sample figures'),
     _E('sample.plan', 'On home page plans', 'Sample plan'),
     _E('sample.plan_price', 'On care plans', 'Sample plan and price'),
     _E('sample.announce', 'Read by screen readers', '{label}: demo content'),

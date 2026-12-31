@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../shared/state_views.dart';
 import '../../shared/url_opener.dart';
 import 'mfa_repository.dart';
+import '../../core/touch_text_menu.dart';
 
 /// Shared "enter the 6-digit code" box with a submit button.
 class _CodeForm extends StatefulWidget {
@@ -56,6 +57,7 @@ class _CodeFormState extends State<_CodeForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             key: const Key('mfa-code'),
             controller: _code,
             decoration: const InputDecoration(labelText: '6-digit code'),
@@ -163,6 +165,7 @@ class _MfaEnrollPageState extends ConsumerState<MfaEnrollPage> {
             children: [
               Expanded(
                 child: SelectableText(
+                  contextMenuBuilder: touchTextMenu,
                   e.secret,
                   key: const Key('mfa-secret'),
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 16),

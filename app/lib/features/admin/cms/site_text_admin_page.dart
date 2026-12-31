@@ -6,6 +6,7 @@ import '../../../core/text/site_text.dart';
 import '../../../core/text/site_text_entries.dart';
 import '../../../core/text/site_text_repository.dart';
 import '../../../shared/state_views.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// The saved wording, read fresh each time the page opens.
 final adminSiteTextProvider = FutureProvider.autoDispose<Map<String, String>>(
@@ -208,6 +209,7 @@ class _EditorState extends ConsumerState<_Editor> {
                     ),
                     const SizedBox(height: 16),
                     TextField(
+                      contextMenuBuilder: touchTextMenu,
                       key: const Key('text-search'),
                       controller: _search,
                       onChanged: (_) => setState(() {}),
@@ -291,6 +293,7 @@ class _EditorState extends ConsumerState<_Editor> {
       key: ValueKey('field-${e.key}'),
       padding: const EdgeInsets.only(bottom: 16),
       child: TextField(
+        contextMenuBuilder: touchTextMenu,
         key: Key('text-${e.key}'),
         controller: _controller(e),
         enabled: !_saving,

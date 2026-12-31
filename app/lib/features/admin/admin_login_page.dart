@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'admin_auth_repository.dart';
+import '../../core/touch_text_menu.dart';
 
 /// Admin sign-in (`/admin/login`). On success goes to [redirectTo] (default `/admin`).
 class AdminLoginPage extends ConsumerStatefulWidget {
@@ -73,6 +74,7 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
                     Text('Admin sign in', style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 24),
                     TextFormField(
+                      contextMenuBuilder: touchTextMenu,
                       controller: _email,
                       decoration: const InputDecoration(labelText: 'Email'),
                       keyboardType: TextInputType.emailAddress,
@@ -82,6 +84,7 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
+                      contextMenuBuilder: touchTextMenu,
                       controller: _password,
                       decoration: InputDecoration(
                         labelText: 'Password',

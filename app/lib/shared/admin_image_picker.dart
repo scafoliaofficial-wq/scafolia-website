@@ -16,6 +16,7 @@ final imageUploadPipelineProvider = Provider<ImageUploadPipeline>(
 /// Button that lets the admin choose an image, then validates, compresses and
 /// uploads it, showing the picture and the current step. Calls [onUploaded]
 /// with the result; the page then shows the photo itself (see `AdminPhoto`).
+/// Give [onPreview] to show the photo in the page's own frame from the start.
 class AdminImagePicker extends ConsumerStatefulWidget {
   const AdminImagePicker({
     super.key,
@@ -23,6 +24,7 @@ class AdminImagePicker extends ConsumerStatefulWidget {
     required this.folder,
     required this.onUploaded,
     this.label = 'Upload image',
+    this.onPreview,
     this.uploadedNote,
     this.picker,
   });
@@ -33,6 +35,10 @@ class AdminImagePicker extends ConsumerStatefulWidget {
   /// If this returns a future, the preview stays until it is done.
   final FutureOr<void> Function(UploadedMedia) onUploaded;
   final String label;
+
+  /// Gets the photo while it uploads, then null once [onUploaded] is done or
+  /// the upload failed. When set, this widget does not draw the photo itself.
+  final ValueChanged<Uint8List?>? onPreview;
 
   /// Shown after an upload, e.g. what to do to keep the photo.
   final String? uploadedNote;
@@ -59,6 +65,12 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
     UploadStage.uploading => 'Uploading…',
   };
 
+  void _showPreview(Uint8List? bytes) {
+    if (!mounted) return;
+    setState(() => _preview = bytes);
+    widget.onPreview?.call(bytes);
+  }
+
   Future<void> _pick() async {
     setState(() {
       _error = null;
@@ -75,9 +87,7 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
         onStage: (s) {
           if (mounted) setState(() => _stage = s);
         },
-        onPreview: (bytes) {
-          if (mounted) setState(() => _preview = bytes);
-        },
+        onPreview: _showPreview,
       );
       if (!mounted) return;
       await widget.onUploaded(result);
@@ -92,12 +102,8 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          _stage = null;
-          _preview = null;
-        });
-      }
+      if (mounted) setState(() => _stage = null);
+      if (_preview != null) _showPreview(null);
     }
   }
 
@@ -108,7 +114,7 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_preview != null)
+        if (_preview != null && widget.onPreview == null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: ClipRRect(

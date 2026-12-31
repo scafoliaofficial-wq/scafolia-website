@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../../../shared/customer_validation.dart';
+import '../../../shared/paste_cleanup.dart';
 import '../dashboard/dashboard_repository.dart';
 import 'order_models.dart';
 import 'orders_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/orders/new`: customer details plus line items with an agreed
 /// unit price. Saves a draft order; stock only changes when it is confirmed.
@@ -133,6 +135,7 @@ class _CreateOrderPageState extends ConsumerState<CreateOrderPage> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    contextMenuBuilder: touchTextMenu,
                     key: const Key('order-name'),
                     controller: _name,
                     decoration: const InputDecoration(
@@ -144,15 +147,18 @@ class _CreateOrderPageState extends ConsumerState<CreateOrderPage> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    contextMenuBuilder: touchTextMenu,
                     key: const Key('order-phone'),
                     controller: _phone,
                     keyboardType: TextInputType.phone,
+                    inputFormatters: phoneInput,
                     decoration: const InputDecoration(labelText: 'Phone'),
                     validator: (v) => validateCustomerPhone(v)
                         ?.replaceAll('your phone number', 'the customer phone'),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    contextMenuBuilder: touchTextMenu,
                     key: const Key('order-notes'),
                     controller: _notes,
                     maxLines: 3,
@@ -362,6 +368,7 @@ class _AddLineDialogState extends State<AddLineDialog> {
                   }),
                   fieldViewBuilder: (context, ctl, focus, onSubmit) =>
                       TextField(
+                        contextMenuBuilder: touchTextMenu,
                         key: const Key('line-item'),
                         controller: ctl,
                         focusNode: focus,
@@ -404,6 +411,7 @@ class _AddLineDialogState extends State<AddLineDialog> {
                 ],
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('line-qty'),
                   controller: _qty,
                   keyboardType: TextInputType.number,
@@ -412,6 +420,7 @@ class _AddLineDialogState extends State<AddLineDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('line-price'),
                   controller: _price,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -420,6 +429,7 @@ class _AddLineDialogState extends State<AddLineDialog> {
                   decoration: const InputDecoration(
                     labelText: 'Unit price (₹)',
                   ),
+                  inputFormatters: priceInput,
                   validator: validateUnitPrice,
                 ),
               ],

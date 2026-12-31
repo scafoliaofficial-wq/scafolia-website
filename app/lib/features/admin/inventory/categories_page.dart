@@ -7,6 +7,7 @@ import '../../../core/responsive.dart';
 import 'admin_category.dart';
 import 'admin_inventory_repository.dart';
 import 'item_draft.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/inventory/categories`: add, rename, reorder and delete categories.
 class CategoriesPage extends ConsumerStatefulWidget {
@@ -251,6 +252,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _name,
                   autofocus: true,
                   decoration: const InputDecoration(labelText: 'Name'),
@@ -258,6 +260,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _slug,
                   decoration: const InputDecoration(labelText: 'URL name'),
                   onChanged: (_) => _slugEdited = true,
@@ -289,6 +292,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _order,
                   decoration: const InputDecoration(
                     labelText: 'Order',

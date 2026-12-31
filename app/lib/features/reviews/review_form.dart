@@ -10,6 +10,7 @@ import 'review_models.dart';
 import 'review_repository.dart';
 import 'widgets/star_rating.dart';
 import '../../core/text/site_text.dart';
+import '../../core/touch_text_menu.dart';
 
 /// Opens the "Write a review" form as a bottom sheet (REV-04).
 Future<void> showReviewForm(BuildContext context) {
@@ -153,6 +154,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
             Center(child: FormErrorText(tx('review_form.no_rating'))),
           const SizedBox(height: 8),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _name,
             decoration: InputDecoration(labelText: tx('review_form.name')),
             textInputAction: TextInputAction.next,
@@ -161,6 +163,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           ),
           const SizedBox(height: 12),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _city,
             decoration: InputDecoration(labelText: tx('review_form.city')),
             textInputAction: TextInputAction.next,
@@ -179,6 +182,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           ),
           const SizedBox(height: 12),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _comment,
             decoration: InputDecoration(labelText: tx('review_form.comment')),
             minLines: 3,

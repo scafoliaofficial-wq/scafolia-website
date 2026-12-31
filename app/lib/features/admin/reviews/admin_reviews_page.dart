@@ -7,6 +7,7 @@ import '../../reviews/review_repository.dart' show approvedReviewsProvider;
 import '../../reviews/widgets/star_rating.dart';
 import 'admin_review.dart';
 import 'admin_reviews_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/reviews`: the queue of reviews waiting for a decision.
 /// Approve puts a review on the public site; Reject hides it; Delete removes it.
@@ -178,7 +179,10 @@ class _AdminReviewsPageState extends ConsumerState<AdminReviewsPage> {
                                     style: theme.textTheme.bodySmall,
                                   ),
                                   const SizedBox(height: 8),
-                                  SelectableText(r.comment),
+                                  SelectableText(
+                                    contextMenuBuilder: touchTextMenu,
+                                    r.comment,
+                                  ),
                                   const SizedBox(height: 12),
                                   Wrap(
                                     spacing: 8,

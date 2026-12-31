@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/state_views.dart';
+import '../../../shared/paste_cleanup.dart';
 import '../widgets/admin_list_tile.dart';
 import 'admin_inventory_repository.dart';
 import 'item_draft.dart';
 import 'variant_draft.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// One editable row. Owns its text controllers.
 class _Row {
@@ -224,6 +226,7 @@ class _VariantsFormState extends ConsumerState<_VariantsForm> {
               Expanded(
                 flex: 2,
                 child: TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: Key('variant-label-$i'),
                   controller: r.label,
                   decoration: const InputDecoration(labelText: 'Label'),
@@ -234,6 +237,7 @@ class _VariantsFormState extends ConsumerState<_VariantsForm> {
               const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: r.size,
                   decoration: const InputDecoration(labelText: 'Size class'),
                   onChanged: (_) => _touch(),
@@ -265,7 +269,9 @@ class _VariantsFormState extends ConsumerState<_VariantsForm> {
           children: [
             Expanded(
               child: TextFormField(
+                contextMenuBuilder: touchTextMenu,
                 controller: r.price,
+                inputFormatters: priceInput,
                 enabled: !r.priceOnRequest,
                 decoration: const InputDecoration(labelText: 'Price (₹)'),
                 keyboardType: const TextInputType.numberWithOptions(
@@ -279,6 +285,7 @@ class _VariantsFormState extends ConsumerState<_VariantsForm> {
             const SizedBox(width: 12),
             Expanded(
               child: TextFormField(
+                contextMenuBuilder: touchTextMenu,
                 controller: r.stock,
                 readOnly: !r.isNew,
                 decoration: InputDecoration(

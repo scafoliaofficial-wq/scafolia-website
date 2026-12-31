@@ -9,6 +9,7 @@ import '../orders/lead_order.dart';
 import 'lead.dart';
 import 'lead_outreach.dart';
 import 'leads_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/leads/:id`: everything about one lead, plus its timeline.
 /// Opening an unread lead marks it as read.
@@ -124,6 +125,7 @@ class _Detail extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: SelectableText(
+                    contextMenuBuilder: touchTextMenu,
                     (lead.message ?? '').trim().isEmpty
                         ? 'No message.'
                         : lead.message!,
@@ -187,7 +189,11 @@ class _Field extends StatelessWidget {
             width: 130,
             child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),
-          Expanded(child: selectable ? SelectableText(text) : Text(text)),
+          Expanded(
+            child: selectable
+                ? SelectableText(contextMenuBuilder: touchTextMenu, text)
+                : Text(text),
+          ),
         ],
       ),
     );
@@ -367,6 +373,7 @@ class _ChangeStatusDialogState extends State<ChangeStatusDialog> {
     return AlertDialog(
       title: Text('${widget.from.label} → ${widget.to.label}'),
       content: TextField(
+        contextMenuBuilder: touchTextMenu,
         key: const Key('status-note'),
         controller: _note,
         autofocus: true,
@@ -475,6 +482,7 @@ class _NoteDialogState extends State<NoteDialog> {
     return AlertDialog(
       title: Text(widget.initial == null ? 'Add note' : 'Edit note'),
       content: TextField(
+        contextMenuBuilder: touchTextMenu,
         key: const Key('note-text'),
         controller: _text,
         autofocus: true,

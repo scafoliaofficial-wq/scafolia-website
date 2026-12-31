@@ -13,6 +13,8 @@ import 'package:goldfish_aquarium/features/admin/cms/admin_cms_repository.dart';
 import 'package:goldfish_aquarium/shared/admin_image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers.dart';
+
 class FakeBackend implements StorageBackend {
   @override
   Future<void> upload({
@@ -348,44 +350,10 @@ void main() {
   testWidgets('move a milestone down swaps the order', (tester) async {
     final db = Db();
     await pump(tester, db);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('milestone-m1')),
-        matching: find.byTooltip('Move down'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await dragRow(tester, find.byKey(const Key('milestone-m1')), 110);
     expect(labels(db), ['Years', 'Tanks built']);
     double y(String t) => tester.getTopLeft(find.text(t)).dy;
     expect(y('12+ Years'), lessThan(y('500+ Tanks built')));
-  });
-
-  testWidgets('first milestone cannot move up, last cannot move down', (
-    tester,
-  ) async {
-    await pump(tester, Db());
-    expect(
-      tester
-          .widget<IconButton>(
-            find.descendant(
-              of: find.byKey(const Key('milestone-m1')),
-              matching: find.widgetWithIcon(IconButton, Icons.arrow_upward),
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<IconButton>(
-            find.descendant(
-              of: find.byKey(const Key('milestone-m2')),
-              matching: find.widgetWithIcon(IconButton, Icons.arrow_downward),
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
   });
 
   testWidgets('delete asks first', (tester) async {

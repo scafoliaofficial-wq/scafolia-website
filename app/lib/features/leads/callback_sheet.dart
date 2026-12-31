@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/customer_validation.dart';
+import '../../shared/paste_cleanup.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
 import '../../core/text/site_text.dart';
+import '../../core/touch_text_menu.dart';
 
 /// Opens the Quick Callback bottom sheet (LED-04), or with [visitor] the form
 /// that invites visitors to leave their details.
@@ -135,6 +137,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ],
           const SizedBox(height: 16),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _name,
             decoration: InputDecoration(labelText: tx('callback.name')),
             textInputAction: TextInputAction.next,
@@ -143,9 +146,11 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ),
           const SizedBox(height: 12),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _phone,
             decoration: InputDecoration(labelText: tx('callback.phone')),
             keyboardType: TextInputType.phone,
+            inputFormatters: phoneInput,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.telephoneNumber],
             validator: validateCustomerPhone,
@@ -164,6 +169,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           const SizedBox(height: 12),
           if (widget.visitor)
             TextFormField(
+              contextMenuBuilder: touchTextMenu,
               controller: _message,
               decoration: InputDecoration(labelText: tx('contact.message')),
               minLines: 1,
@@ -194,6 +200,7 @@ class _CallbackSheetState extends ConsumerState<CallbackSheet> {
           ExcludeSemantics(
             child: Offstage(
               child: TextFormField(
+                contextMenuBuilder: touchTextMenu,
                 key: const Key('callback-honeypot'),
                 controller: _honeypot,
                 focusNode: FocusNode(

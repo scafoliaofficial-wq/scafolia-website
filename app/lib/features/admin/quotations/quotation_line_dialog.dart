@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format.dart';
 import '../orders/order_models.dart' show OrderableItem, OrderableVariant;
 import 'quotation_models.dart';
+import '../../../core/touch_text_menu.dart';
 
 String _plain(double? v) => v == null ? '' : formatQty(v);
 
@@ -87,6 +88,7 @@ class _QuotationLineDialogState extends State<QuotationLineDialog> {
     },
     onSelected: (o) => _pick(o, null),
     fieldViewBuilder: (context, controller, focus, _) => TextField(
+      contextMenuBuilder: touchTextMenu,
       key: const Key('quote-line-item'),
       controller: controller,
       focusNode: focus,
@@ -154,6 +156,7 @@ class _QuotationLineDialogState extends State<QuotationLineDialog> {
                   ],
                 ],
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('quote-line-description'),
                   controller: _description,
                   autofocus: inventory == null,
@@ -172,6 +175,7 @@ class _QuotationLineDialogState extends State<QuotationLineDialog> {
                   children: [
                     Expanded(
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         key: const Key('quote-line-qty'),
                         controller: _qty,
                         keyboardType: const TextInputType.numberWithOptions(
@@ -192,6 +196,7 @@ class _QuotationLineDialogState extends State<QuotationLineDialog> {
                     Expanded(
                       flex: 2,
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         key: const Key('quote-line-price'),
                         controller: _price,
                         keyboardType: const TextInputType.numberWithOptions(

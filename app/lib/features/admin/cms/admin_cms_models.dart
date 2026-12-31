@@ -323,6 +323,7 @@ class AdminTransformation {
 }
 
 const maxTierFeatures = 20;
+const maxTierPriceText = 300;
 
 /// What the admin enters for an AMC (maintenance plan) tier.
 class TierDraft {
@@ -348,7 +349,9 @@ class TierDraft {
     final n = name.trim();
     if (n.isEmpty) return 'Enter a tier name';
     if (n.length > 60) return 'Name: at most 60 characters';
-    if (priceText.trim().length > 40) return 'Price: at most 40 characters';
+    if (priceText.trim().length > maxTierPriceText) {
+      return 'Price: at most $maxTierPriceText characters';
+    }
     final fs = cleanFeatures;
     if (fs.length > maxTierFeatures) return 'At most $maxTierFeatures features';
     if (fs.any((f) => f.length > 120)) {

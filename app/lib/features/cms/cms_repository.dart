@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supabase_client.dart';
+import '../gallery/gallery_items.dart';
+import '../gallery/gallery_models.dart';
 import 'cms_models.dart';
 import 'home_hero.dart';
 import 'home_video.dart';
@@ -46,6 +48,17 @@ class CmsRepository {
     }
   }
 
+  /// The gallery as arranged in the admin. Falls back to the pictures shipped
+  /// with the website when it cannot be loaded.
+  Future<List<GalleryItem>> gallery() async {
+    try {
+      final rows = await _fetch('gallery_items');
+      return rows.map(GalleryItem.fromRow).toList();
+    } catch (_) {
+      return galleryItems;
+    }
+  }
+
   Future<List<Milestone>> milestones() async =>
       (await _fetch('milestones')).map(Milestone.fromJson).toList();
 
@@ -81,7 +94,11 @@ final cmsRepositoryProvider = Provider<CmsRepository>((ref) {
     // The single-row tables have no sort_order column.
     final rows = _singleRow.contains(table)
         ? await q
-        : await q.order('sort_order');
+        // The client sorts descending unless told otherwise. The id settles
+        // equal positions, so the admin and the public site always agree.
+        : await q
+              .order('sort_order', ascending: true)
+              .order('id', ascending: true);
     return List<Map<String, dynamic>>.from(rows);
   });
 });
@@ -94,6 +111,9 @@ final homeVideoProvider = FutureProvider<HomeVideo>(
 );
 final homeHeroProvider = FutureProvider<HomeHero>(
   (ref) => ref.watch(cmsRepositoryProvider).homeHero(),
+);
+final galleryProvider = FutureProvider<List<GalleryItem>>(
+  (ref) => ref.watch(cmsRepositoryProvider).gallery(),
 );
 final milestonesProvider = FutureProvider<List<Milestone>>(
   (ref) => ref.watch(cmsRepositoryProvider).milestones(),

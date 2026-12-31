@@ -8,6 +8,7 @@ import 'core/env.dart';
 import 'core/router.dart';
 import 'core/site_info.dart';
 import 'core/text/site_text_repository.dart';
+import 'core/touch_text_menu.dart';
 import 'features/cms/cms_repository.dart';
 import 'features/theme/build_theme.dart';
 import 'core/text/site_text.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
   // /catalog instead of /#/catalog, so search engines and the sitemap can see
   // each page. Needs the host to serve index.html for unknown paths.
   if (kIsWeb) usePathUrlStrategy();
+  await useTouchTextMenu();
 
   // Throws a clear StateError if --dart-define values are missing.
   await Supabase.initialize(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,8 @@ import '../../cms/cms_models.dart' show PortfolioStyle;
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
 import '../widgets/admin_list_tile.dart';
+import '../widgets/admin_reorder_list.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/cms/portfolio`: the projects shown on the public Portfolio page.
 class PortfolioAdminPage extends ConsumerStatefulWidget {
@@ -40,6 +44,7 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
     } finally {
       ref.invalidate(adminProjectsProvider);
       refreshPublicPortfolio(ref);
+      if (mounted) await waitForReload(ref, adminProjectsProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -143,13 +148,16 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
                     ? const EmptyView(
                         message: 'No projects yet. Add your first one.',
                       )
-                    : ListView.separated(
-                        itemCount: all.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) {
-                          final p = all[i];
+                    : AdminReorderList(
+                        items: all,
+                        keyOf: (p) => Key('project-${p.id}'),
+                        onMove: _busy
+                            ? null
+                            : (from, to) =>
+                                  _run(() => repo.moveProject(all, from, to)),
+                        itemBuilder: (_, p, handle) {
                           return Card(
-                            key: Key('project-${p.id}'),
+                            margin: EdgeInsets.zero,
                             child: AdminListTile(
                               leading: SizedBox(
                                 width: 64,
@@ -172,24 +180,7 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
                                 ].join(' · '),
                               ),
                               actions: [
-                                IconButton(
-                                  tooltip: 'Move up',
-                                  icon: const Icon(Icons.arrow_upward),
-                                  onPressed: _busy || i == 0
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveProject(all, i, -1),
-                                        ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Move down',
-                                  icon: const Icon(Icons.arrow_downward),
-                                  onPressed: _busy || i == all.length - 1
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveProject(all, i, 1),
-                                        ),
-                                ),
+                                handle,
                                 IconButton(
                                   tooltip: 'Edit',
                                   icon: const Icon(Icons.edit_outlined),
@@ -235,6 +226,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
   late PortfolioStyle _style = _initial.style;
   late bool _published = _initial.isPublished;
   late String? _image = _initial.imagePath;
+  Uint8List? _uploading;
 
   @override
   void dispose() {
@@ -271,11 +263,17 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_image != null)
+                if (_image != null || _uploading != null)
                   AdminPhoto(
                     key: const Key('project-image'),
-                    path: _image!,
-                    aspectRatio: 16 / 9,
+                    path: _image,
+                    uploading: _uploading,
+                    // Leaves room for the fields on a sideways tablet.
+                    height: (MediaQuery.sizeOf(context).height * 0.35).clamp(
+                      140,
+                      260,
+                    ),
+                    fit: BoxFit.contain,
                     label: 'Project photo',
                   ),
                 const SizedBox(height: 8),
@@ -286,8 +284,11 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
                       bucket: MediaBucket.publicMedia,
                       folder: 'portfolio',
                       label: _image == null ? 'Upload photo' : 'Replace photo',
-                      uploadedNote: 'Uploaded. Press Save to keep it.',
+                      uploadedNote: _image == null
+                          ? null
+                          : 'Uploaded. Press Save to keep it.',
                       picker: widget.picker,
+                      onPreview: (b) => setState(() => _uploading = b),
                       onUploaded: (up) => setState(() => _image = up.path),
                     ),
                     if (_image != null)
@@ -300,6 +301,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('project-title'),
                   controller: _title,
                   decoration: const InputDecoration(labelText: 'Title'),
@@ -319,6 +321,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('project-tank'),
                   controller: _tank,
                   decoration: const InputDecoration(
@@ -328,6 +331,7 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('project-description'),
                   controller: _description,
                   maxLines: 4,

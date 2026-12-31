@@ -8,6 +8,7 @@ import '../leads/inquiry_models.dart';
 import '../site/page_layout.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
+import 'plan_price.dart';
 import '../../shared/sample_label.dart';
 import '../../core/text/site_text.dart';
 
@@ -92,9 +93,9 @@ class _TierCard extends StatelessWidget {
               const SizedBox(height: 6),
             ],
             Text(tier.name, style: theme.textTheme.headlineMedium),
-            if ((tier.priceText ?? '').isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
+            if ((tier.priceText ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              PlanPrice(
                 tier.priceText!,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.primary,
