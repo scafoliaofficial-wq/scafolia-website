@@ -189,10 +189,11 @@ class _AdminDataTableState<T> extends State<AdminDataTable<T>> {
     ];
     if (sortable.isEmpty) return const SizedBox.shrink();
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Flexible(
+        Expanded(
           child: DropdownButton<int>(
+            // Shortens a long choice (enlarged text) instead of overflowing.
+            isExpanded: true,
             key: const Key('card-sort'),
             value: _sortColumn,
             hint: const Text('Sort by'),
@@ -201,7 +202,11 @@ class _AdminDataTableState<T> extends State<AdminDataTable<T>> {
               for (final i in sortable)
                 DropdownMenuItem(
                   value: i,
-                  child: Text('Sort by ${widget.columns[i].label}'),
+                  child: Text(
+                    'Sort by ${widget.columns[i].label}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
             onChanged: (i) => setState(() => _sortColumn = i),
