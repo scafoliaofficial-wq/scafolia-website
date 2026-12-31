@@ -8,6 +8,7 @@ import '../widgets/admin_data_table.dart';
 import 'quotation_models.dart';
 import 'quotation_settings_dialog.dart';
 import 'quotations_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/quotations`: every quotation, newest first, with search.
 class QuotationsPage extends ConsumerStatefulWidget {
@@ -76,6 +77,7 @@ class _QuotationsPageState extends ConsumerState<QuotationsPage> {
             ),
             const SizedBox(height: 12),
             TextField(
+              contextMenuBuilder: touchTextMenu,
               key: const Key('quotation-search'),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),

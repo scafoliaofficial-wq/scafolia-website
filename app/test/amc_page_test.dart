@@ -79,6 +79,34 @@ void main() {
     expect(find.text('Enquire'), findsNWidgets(2));
   });
 
+  testWidgets('each size and price has its own row on a phone', (tester) async {
+    await pump(
+      tester,
+      rows: [
+        {
+          'id': 'c',
+          'name': 'Complete',
+          'price_text': '1-2ft: ₹1500 3-4ft: ₹2500 5-6ft: ₹3500',
+          'features': ['Water test'],
+        },
+      ],
+    );
+    await tester.binding.setSurfaceSize(const Size(360, 1400));
+    await tester.pumpAndSettle();
+    var last = 0.0;
+    for (final (size, price) in [
+      ('1–2 ft', '₹1,500'),
+      ('3–4 ft', '₹2,500'),
+      ('5–6 ft', '₹3,500'),
+    ]) {
+      final y = tester.getCenter(find.text(size)).dy;
+      expect(tester.getCenter(find.text(price)).dy, y);
+      expect(y, greaterThan(last));
+      last = y;
+    }
+    expect(find.text('Enquire').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('Enquire opens the contact form prefilled for that plan', (
     tester,
   ) async {

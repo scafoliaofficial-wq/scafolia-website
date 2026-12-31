@@ -20,8 +20,9 @@ import '../catalog/widgets/item_card.dart';
 import '../cms/amc_page.dart' show amcEnquiryPath;
 import '../cms/cms_models.dart';
 import '../cms/cms_repository.dart';
+import '../cms/plan_price.dart';
 import '../cms/transformations_section.dart';
-import '../gallery/gallery_items.dart';
+import '../gallery/gallery_models.dart';
 import '../gallery/gallery_viewer.dart';
 import '../leads/inquiry_models.dart';
 import '../reviews/review_repository.dart';
@@ -734,9 +735,10 @@ class _Transformations extends ConsumerWidget {
 }
 
 /// A few photos from the gallery; tapping one opens it full screen.
-class _FromOurTanks extends StatelessWidget {
+class _FromOurTanks extends ConsumerWidget {
   const _FromOurTanks();
 
+  /// Shown first, while they are still in the gallery.
   static const _names = [
     'blue-rams',
     'vertical-vivarium',
@@ -749,10 +751,17 @@ class _FromOurTanks extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final items = [
-      for (final n in _names) galleryItems.firstWhere((g) => g.name == n),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(galleryProvider).value ?? const <GalleryItem>[];
+    if (all.isEmpty) return const SizedBox.shrink();
+    final chosen = [
+      for (final n in _names)
+        ...all.where((g) => g.image == 'brand/gallery/$n.webp').take(1),
     ];
+    final items = [
+      ...chosen,
+      ...all.where((g) => !chosen.contains(g)),
+    ].take(_names.length).toList();
     final columns = context.isMobile ? 2 : 4;
     final gap = context.isMobile ? 10.0 : 16.0;
     return _Band(
@@ -775,7 +784,9 @@ class _FromOurTanks extends StatelessWidget {
                 for (var i = r; i < r + columns; i++) ...[
                   if (i > r) SizedBox(width: gap),
                   Expanded(
-                    child: GalleryTile(items: items, index: i, ratio: 1),
+                    child: i < items.length
+                        ? GalleryTile(items: items, index: i, ratio: 1)
+                        : const SizedBox.shrink(),
                   ),
                 ],
               ],
@@ -955,37 +966,27 @@ class _Figures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final anySample = stats.any((m) => m.isSample);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 40,
+      runSpacing: 24,
       children: [
-        Wrap(
-          spacing: 40,
-          runSpacing: 24,
-          children: [
-            for (final m in stats)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${m.value}${m.suffix}',
-                    style: t.displaySmall?.copyWith(color: _gold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    m.label,
-                    style: t.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
+        for (final m in stats)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${m.value}${m.suffix}',
+                style: t.displaySmall?.copyWith(color: _gold),
               ),
-          ],
-        ),
-        if (anySample) ...[
-          const SizedBox(height: 16),
-          SampleLabel(text: tx('sample.figures'), onDark: true),
-        ],
+              const SizedBox(height: 4),
+              Text(
+                m.label,
+                style: t.bodySmall?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -1059,9 +1060,9 @@ class _PlanCard extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             Text(tier.name, style: t.headlineSmall),
-            if ((tier.priceText ?? '').isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
+            if ((tier.priceText ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              PlanPrice(
                 tier.priceText!,
                 style: t.titleMedium?.copyWith(color: scheme.primary),
               ),

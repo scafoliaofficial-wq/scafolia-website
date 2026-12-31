@@ -5,6 +5,7 @@ import 'admin_inventory_repository.dart';
 import 'admin_item.dart';
 import 'item_draft.dart';
 import 'variant_draft.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// Opens the restock dialog for [item]. Returns true if stock was added.
 Future<bool> showRestockDialog(BuildContext context, AdminItem item) async {
@@ -121,6 +122,7 @@ class _RestockDialogState extends ConsumerState<RestockDialog> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    contextMenuBuilder: touchTextMenu,
                     key: const Key('restock-qty'),
                     controller: _qty,
                     autofocus: true,

@@ -5,6 +5,7 @@ import '../../cms/cms_repository.dart'
     show
         amcTiersProvider,
         founderProvider,
+        galleryProvider,
         homeHeroProvider,
         homeVideoProvider,
         milestonesProvider,
@@ -13,6 +14,7 @@ import '../../cms/cms_repository.dart'
         transformationsProvider;
 import '../../cms/home_hero.dart';
 import '../../cms/home_video.dart';
+import '../../gallery/gallery_models.dart';
 import 'admin_cms_models.dart';
 
 class CmsAdminException implements Exception {
@@ -84,26 +86,31 @@ class AdminCmsRepository {
     }
   }
 
-  /// Moves [rows][i] one place up (-1) or down (+1), then gives every row
-  /// the sort position equal to its place in the list (only rows whose
-  /// position changed are written). This also repairs equal positions.
+  /// Moves [rows][from] to place [to], then gives every row the sort position
+  /// equal to its place in the list (only rows whose position changed are
+  /// written). This also repairs equal positions.
   Future<void> _move<T>(
     String table,
     List<T> rows,
-    int i,
-    int by,
+    int from,
+    int to,
     String Function(T) id,
     int Function(T) order,
   ) async {
-    final j = i + by;
-    if (i < 0 || j < 0 || i >= rows.length || j >= rows.length) return;
+    if (from == to || from < 0 || to < 0) return;
+    if (from >= rows.length || to >= rows.length) return;
     final list = [...rows];
-    final moved = list.removeAt(i);
-    list.insert(j, moved);
-    for (var k = 0; k < list.length; k++) {
-      if (order(list[k]) != k) {
-        await _update(table, id(list[k]), {'sort_order': k});
-      }
+    list.insert(to, list.removeAt(from));
+    final changed = [
+      for (var k = 0; k < list.length; k++)
+        if (order(list[k]) != k) (id: id(list[k]), place: k),
+    ];
+    // A few at a time: a long move changes every row in between.
+    for (var start = 0; start < changed.length; start += 10) {
+      await Future.wait([
+        for (final row in changed.skip(start).take(10))
+          _update(table, row.id, {'sort_order': row.place}),
+      ]);
     }
   }
 
@@ -181,8 +188,8 @@ class AdminCmsRepository {
 
   Future<void> deleteMilestone(String id) => _delete('milestones', id);
 
-  Future<void> moveMilestone(List<AdminMilestone> all, int i, int by) =>
-      _move('milestones', all, i, by, (m) => m.id, (m) => m.sortOrder);
+  Future<void> moveMilestone(List<AdminMilestone> all, int from, int to) =>
+      _move('milestones', all, from, to, (m) => m.id, (m) => m.sortOrder);
 
   // ---- press ----
   Future<List<AdminPress>> press() async =>
@@ -232,8 +239,8 @@ class AdminCmsRepository {
 
   Future<void> deletePress(String id) => _delete('press_highlights', id);
 
-  Future<void> movePress(List<AdminPress> all, int i, int by) =>
-      _move('press_highlights', all, i, by, (p) => p.id, (p) => p.sortOrder);
+  Future<void> movePress(List<AdminPress> all, int from, int to) =>
+      _move('press_highlights', all, from, to, (p) => p.id, (p) => p.sortOrder);
 
   // ---- portfolio ----
   Future<List<AdminProject>> projects() async =>
@@ -257,8 +264,14 @@ class AdminCmsRepository {
 
   Future<void> deleteProject(String id) => _delete('portfolio_projects', id);
 
-  Future<void> moveProject(List<AdminProject> all, int i, int by) =>
-      _move('portfolio_projects', all, i, by, (p) => p.id, (p) => p.sortOrder);
+  Future<void> moveProject(List<AdminProject> all, int from, int to) => _move(
+    'portfolio_projects',
+    all,
+    from,
+    to,
+    (p) => p.id,
+    (p) => p.sortOrder,
+  );
 
   // ---- transformations ----
   Future<List<AdminTransformation>> transformations() async =>
@@ -288,9 +301,9 @@ class AdminCmsRepository {
 
   Future<void> moveTransformation(
     List<AdminTransformation> all,
-    int i,
-    int by,
-  ) => _move('transformations', all, i, by, (t) => t.id, (t) => t.sortOrder);
+    int from,
+    int to,
+  ) => _move('transformations', all, from, to, (t) => t.id, (t) => t.sortOrder);
 
   // ---- AMC tiers ----
   Future<List<AdminTier>> tiers() async =>
@@ -312,15 +325,43 @@ class AdminCmsRepository {
 
   Future<void> deleteTier(String id) => _delete('amc_tiers', id);
 
-  Future<void> moveTier(List<AdminTier> all, int i, int by) =>
-      _move('amc_tiers', all, i, by, (t) => t.id, (t) => t.sortOrder);
+  Future<void> moveTier(List<AdminTier> all, int from, int to) =>
+      _move('amc_tiers', all, from, to, (t) => t.id, (t) => t.sortOrder);
+
+  // ---- gallery ----
+  Future<List<GalleryItem>> gallery() async =>
+      (await _guard(() => fetchRows!('gallery_items')))
+          .map(GalleryItem.fromRow)
+          .toList();
+
+  Map<String, dynamic> _galleryRow(GalleryDraft d) {
+    final err = d.validate();
+    if (err != null) throw CmsAdminException(err);
+    return d.toRow();
+  }
+
+  Future<void> addGalleryItem(GalleryDraft d, {required int sortOrder}) =>
+      _insert('gallery_items', {..._galleryRow(d), 'sort_order': sortOrder});
+
+  Future<void> updateGalleryItem(String id, GalleryDraft d) =>
+      _update('gallery_items', id, _galleryRow(d));
+
+  Future<void> deleteGalleryItem(String id) => _delete('gallery_items', id);
+
+  Future<void> moveGalleryItem(List<GalleryItem> all, int from, int to) =>
+      _move('gallery_items', all, from, to, (g) => g.name, (g) => g.sortOrder);
 }
 
 final adminCmsRepositoryProvider = Provider<AdminCmsRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
   return AdminCmsRepository(
     fetchRows: (table) async {
-      final rows = await client.from(table).select().order('sort_order');
+      // The client sorts descending unless told otherwise.
+      final rows = await client
+          .from(table)
+          .select()
+          .order('sort_order', ascending: true)
+          .order('id', ascending: true); // same order as the public site
       return List<Map<String, dynamic>>.from(rows);
     },
     insertRow: (table, row) async {
@@ -387,6 +428,20 @@ final adminTiersProvider = FutureProvider<List<AdminTier>>(
   (ref) => ref.watch(adminCmsRepositoryProvider).tiers(),
 );
 
+final adminGalleryProvider = FutureProvider<List<GalleryItem>>(
+  (ref) => ref.watch(adminCmsRepositoryProvider).gallery(),
+);
+
+/// Waits until [provider] has loaded again after a change. Until then the page
+/// shows the old rows, and moving one of those would save outdated positions.
+Future<void> waitForReload<T>(WidgetRef ref, FutureProvider<T> provider) async {
+  try {
+    await ref.read(provider.future).timeout(const Duration(seconds: 10));
+  } catch (_) {
+    // The list shows its own error.
+  }
+}
+
 /// Reload the top of the public home page after an admin change.
 void refreshPublicHomeHero(WidgetRef ref) => ref.invalidate(homeHeroProvider);
 
@@ -399,6 +454,9 @@ void refreshPublicTiers(WidgetRef ref) => ref.invalidate(amcTiersProvider);
 /// Reload the public before/after section after an admin change.
 void refreshPublicTransformations(WidgetRef ref) =>
     ref.invalidate(transformationsProvider);
+
+/// Reload the public gallery after an admin change.
+void refreshPublicGallery(WidgetRef ref) => ref.invalidate(galleryProvider);
 
 /// Reload the public portfolio after an admin change.
 void refreshPublicPortfolio(WidgetRef ref) => ref.invalidate(portfolioProvider);

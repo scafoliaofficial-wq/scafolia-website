@@ -12,6 +12,7 @@ import '../../../shared/site_video.dart';
 import '../../../shared/state_views.dart';
 import '../../cms/home_video.dart';
 import 'admin_cms_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// Folder in `public-media`; the database only accepts paths inside it.
 const _folder = 'home';
@@ -292,6 +293,7 @@ class _VideoFormState extends ConsumerState<_VideoForm> {
         ],
         const SizedBox(height: 24),
         TextField(
+          contextMenuBuilder: touchTextMenu,
           key: const Key('video-caption'),
           controller: _caption,
           enabled: !_busy,

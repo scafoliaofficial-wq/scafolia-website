@@ -151,7 +151,11 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AdminPhoto(path: image.path, label: image.alt ?? 'Photo ${i + 1}'),
+            AdminPhoto(
+              path: image.path,
+              label: image.alt ?? 'Photo ${i + 1}',
+              fit: BoxFit.contain,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

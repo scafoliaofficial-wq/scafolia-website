@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/state_views.dart';
+import '../../cms/plan_price.dart';
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
 import '../widgets/admin_list_tile.dart';
+import '../widgets/admin_reorder_list.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/cms/amc`: the maintenance plan tiers shown on the public AMC page.
 class AmcAdminPage extends ConsumerStatefulWidget {
@@ -32,6 +35,7 @@ class _AmcAdminPageState extends ConsumerState<AmcAdminPage> {
     } finally {
       ref.invalidate(adminTiersProvider);
       refreshPublicTiers(ref);
+      if (mounted) await waitForReload(ref, adminTiersProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -134,42 +138,29 @@ class _AmcAdminPageState extends ConsumerState<AmcAdminPage> {
                     ? const EmptyView(
                         message: 'No AMC plans yet. Add your first tier.',
                       )
-                    : ListView.separated(
-                        itemCount: all.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) {
-                          final t = all[i];
+                    : AdminReorderList(
+                        items: all,
+                        keyOf: (t) => Key('tier-${t.id}'),
+                        onMove: _busy
+                            ? null
+                            : (from, to) =>
+                                  _run(() => repo.moveTier(all, from, to)),
+                        itemBuilder: (_, t, handle) {
                           return Card(
-                            key: Key('tier-${t.id}'),
+                            margin: EdgeInsets.zero,
                             child: AdminListTile(
                               title: Text(t.name),
                               subtitle: Text(
                                 [
                                   if ((t.priceText ?? '').isNotEmpty)
-                                    t.priceText!,
+                                    onePricePerLine(t.priceText!)
+                                        .replaceAll('\n', ', '),
                                   '${t.features.length} feature${t.features.length == 1 ? '' : 's'}',
                                   if (!t.isPublished) 'Hidden',
                                 ].join(' · '),
                               ),
                               actions: [
-                                IconButton(
-                                  tooltip: 'Move up',
-                                  icon: const Icon(Icons.arrow_upward),
-                                  onPressed: _busy || i == 0
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveTier(all, i, -1),
-                                        ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Move down',
-                                  icon: const Icon(Icons.arrow_downward),
-                                  onPressed: _busy || i == all.length - 1
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveTier(all, i, 1),
-                                        ),
-                                ),
+                                handle,
                                 IconButton(
                                   tooltip: 'Edit',
                                   icon: const Icon(Icons.edit_outlined),
@@ -209,7 +200,9 @@ class _TierDialogState extends State<_TierDialog> {
   late final TierDraft _initial =
       widget.existing?.toDraft() ?? const TierDraft();
   late final _name = TextEditingController(text: _initial.name);
-  late final _price = TextEditingController(text: _initial.priceText);
+  late final _price = TextEditingController(
+    text: onePricePerLine(_initial.priceText),
+  );
   late final List<TextEditingController> _features = [
     for (final f in _initial.features) TextEditingController(text: f),
   ];
@@ -266,6 +259,7 @@ class _TierDialogState extends State<_TierDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('tier-name'),
                   controller: _name,
                   autofocus: true,
@@ -276,12 +270,24 @@ class _TierDialogState extends State<_TierDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('tier-price'),
                   controller: _price,
+                  // Return starts a new line instead of leaving the field.
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  minLines: 3,
+                  maxLines: 8,
                   decoration: const InputDecoration(
-                    labelText: 'Price text (optional, e.g. From ₹1,500/month)',
+                    labelText: 'Price text (optional)',
+                    alignLabelWithHint: true,
+                    hintText: '1–2 ft: ₹1,500\n3–4 ft: ₹2,500',
+                    helperText:
+                        'One size and price per line, or text such as '
+                        '“From ₹1,500/month”.',
+                    helperMaxLines: 3,
                   ),
-                  validator: (v) => validateMaxLength(v, 40),
+                  validator: (v) => validateMaxLength(v, maxTierPriceText),
                 ),
                 const SizedBox(height: 16),
                 Text('Features', style: Theme.of(context).textTheme.titleSmall),
@@ -289,6 +295,7 @@ class _TierDialogState extends State<_TierDialog> {
                   FieldsWithActions(
                     key: ObjectKey(_features[i]),
                     fields: TextFormField(
+                      contextMenuBuilder: touchTextMenu,
                       key: Key('feature-$i'),
                       controller: _features[i],
                       decoration: InputDecoration(

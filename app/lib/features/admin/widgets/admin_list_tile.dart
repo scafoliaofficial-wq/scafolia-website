@@ -23,7 +23,21 @@ class AdminListTile extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 560;
-        final buttons = Row(mainAxisSize: MainAxisSize.min, children: actions);
+        // Full-size tap areas with a gap, so a finger does not hit Delete
+        // instead of Edit. Some tablets count as computers and get less.
+        final buttons = IconButtonTheme(
+          data: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              visualDensity: VisualDensity.standard,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: actions,
+          ),
+        );
         final tile = ListTile(
           leading: leading,
           title: title,

@@ -35,22 +35,17 @@ class Milestone {
     required this.label,
     required this.value,
     this.suffix = '+',
-    this.isSample = false,
   });
 
   factory Milestone.fromJson(Map<String, dynamic> j) => Milestone(
     label: j['label'] as String,
     value: (j['value'] as num).toInt(),
     suffix: (j['suffix'] as String?) ?? '',
-    isSample: (j['is_sample'] as bool?) ?? false,
   );
 
   final String label;
   final int value;
   final String suffix;
-
-  /// Demo figure, not a verified result.
-  final bool isSample;
 }
 
 class PressHighlight {

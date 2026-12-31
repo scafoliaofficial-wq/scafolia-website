@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/state_views.dart';
 import 'quotation_models.dart';
 import 'quotations_repository.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/quotations/clients`: everyone a quotation was made for.
 class ClientsPage extends ConsumerStatefulWidget {
@@ -80,6 +81,7 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
               ),
             ),
             TextField(
+              contextMenuBuilder: touchTextMenu,
               key: const Key('client-search'),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),

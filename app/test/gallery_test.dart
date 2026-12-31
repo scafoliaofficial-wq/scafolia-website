@@ -14,7 +14,7 @@ import 'helpers.dart';
 void main() {
   test('every listed picture and video ships with the site', () {
     for (final g in galleryItems) {
-      for (final path in [g.image, g.thumbnail, if (g.isVideo) g.video]) {
+      for (final path in [g.image, g.thumbnail, ?g.video]) {
         expect(File('web/$path').existsSync(), isTrue, reason: path);
       }
       expect(g.caption, isNotEmpty);
@@ -28,13 +28,21 @@ void main() {
     expect(cols.map((c) => c.first), [0, 1, 2, 3]);
   });
 
-  Future<void> pump(WidgetTester tester, double width) async {
+  // Without rows, loading fails, so the pictures shipped with the site show.
+  Future<void> pump(
+    WidgetTester tester,
+    double width, {
+    List<Map<String, dynamic>>? rows,
+  }) async {
     tester.view.physicalSize = Size(width, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: fakeBackendOverrides(),
+        overrides: fakeBackendOverrides(
+          cmsFetch: (table, {publishedOnly = false}) async =>
+              rows ?? (throw Exception('offline')),
+        ),
         child: const MaterialApp(home: Scaffold(body: GalleryPage())),
       ),
     );
@@ -48,6 +56,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('shows what the admin saved, in that order', (tester) async {
+    Map<String, dynamic> row(String id, String caption, {String? video}) => {
+      'id': id,
+      'category': 'fish',
+      'caption': caption,
+      'image_path': 'gallery/$id.webp',
+      'thumb_path': null,
+      'video_path': video,
+      'ratio': 1,
+      'sort_order': 0,
+    };
+    await pump(
+      tester,
+      1280,
+      rows: [
+        row('a', 'New betta'),
+        row('b', '', video: 'gallery/b.mp4'),
+      ],
+    );
+    final tiles = tester.widgetList<GalleryTile>(find.byType(GalleryTile));
+    expect(tiles.map((t) => t.items[t.index].name), ['a', 'b']);
+    expect(tiles.last.items[1].isVideo, isTrue);
+    expect(tiles.last.items[1].label, 'Fish & shrimp');
+  });
+
+  testWidgets('an emptied gallery says so', (tester) async {
+    await pump(tester, 1280, rows: []);
+    expect(find.byType(GalleryTile), findsNothing);
+    expect(find.textContaining('on their way'), findsOneWidget);
+  });
 
   testWidgets('the Videos filter shows only videos', (tester) async {
     await pump(tester, 1280);

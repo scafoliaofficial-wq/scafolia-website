@@ -32,8 +32,8 @@ class GalleryTile extends ConsumerWidget {
       builder: (context, active) => Semantics(
         button: true,
         label: item.isVideo
-            ? tx('a11y.video', {'caption': item.caption})
-            : item.caption,
+            ? tx('a11y.video', {'caption': item.label})
+            : item.label,
         child: InkWell(
           onTap: () => showGalleryViewer(context, items, index),
           focusColor: Colors.transparent,
@@ -184,9 +184,9 @@ class _GalleryViewerState extends ConsumerState<GalleryViewer> {
                         aspectRatio: item.ratio,
                         child: item.isVideo
                             ? SiteVideo(
-                                url: mediaUrl(item.video),
+                                url: mediaUrl(item.video!),
                                 posterUrl: mediaUrl(item.image),
-                                semanticLabel: item.caption,
+                                semanticLabel: item.label,
                               )
                             // The small copy is already loaded, so something
                             // shows at once while the large one arrives.
@@ -200,7 +200,7 @@ class _GalleryViewerState extends ConsumerState<GalleryViewer> {
                                   AppNetworkImage(
                                     url: mediaUrl(item.image),
                                     placeholderColor: Colors.transparent,
-                                    semanticLabel: item.caption,
+                                    semanticLabel: item.label,
                                   ),
                                 ],
                               ),

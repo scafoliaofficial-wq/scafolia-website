@@ -71,6 +71,14 @@ begin
   exception when insufficient_privilege then denied := true; end;
   assert denied, 'anon must NOT change the home hero';
 
+  -- gallery: visitors read it, never change it
+  select count(*) into n from public.gallery_items;
+  assert n > 0, 'anon must read the gallery';
+  denied := false;
+  begin delete from public.gallery_items;
+  exception when insufficient_privilege then denied := true; end;
+  assert denied, 'anon must NOT change the gallery';
+
   -- website text: visitors read it, never change it
   perform 1 from public.site_text limit 1;
   denied := false;
@@ -433,6 +441,19 @@ begin
   begin update public.home_hero set wide_image = 'https://evil.test/x.jpg';
   exception when check_violation then raised := true; end;
   assert raised, 'only uploaded hero pictures are accepted';
+
+  -- gallery: admin can add and delete, within the rules
+  insert into public.gallery_items (category, image_path, ratio)
+    values ('fish', 'gallery/00112233445566aa.webp', 1.5);
+  delete from public.gallery_items
+    where image_path = 'gallery/00112233445566aa.webp';
+  get diagnostics n = row_count;
+  assert n = 1, 'admin can add and delete gallery photos';
+  raised := false;
+  begin insert into public.gallery_items (category, image_path)
+    values ('fish', 'https://evil.test/x.jpg');
+  exception when check_violation then raised := true; end;
+  assert raised, 'only uploaded gallery photos are accepted';
 
   -- website text: admin can add, change and remove wording, within the rules
   insert into public.site_text (key, value) values ('rls.test', 'One')

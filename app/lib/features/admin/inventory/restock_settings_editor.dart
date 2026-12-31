@@ -5,6 +5,7 @@ import '../../../shared/state_views.dart';
 import '../analytics/forecast_repository.dart';
 import 'admin_inventory_repository.dart';
 import 'restock_settings.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// Lead time and safety buffer for one saved item (ANA-07). They feed the
 /// "Reorder" column of the stock forecast.
@@ -126,6 +127,7 @@ class _FormState extends ConsumerState<_Form> {
             children: [
               Expanded(
                 child: TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('lead-time'),
                   controller: _lead,
                   decoration: const InputDecoration(
@@ -140,6 +142,7 @@ class _FormState extends ConsumerState<_Form> {
               const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('safety-buffer'),
                   controller: _buffer,
                   decoration: const InputDecoration(

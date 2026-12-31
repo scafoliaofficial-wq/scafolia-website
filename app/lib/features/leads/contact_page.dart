@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/responsive.dart';
 import '../../core/site_info.dart';
 import '../../shared/customer_validation.dart';
+import '../../shared/paste_cleanup.dart';
 import '../../shared/motion.dart';
 import '../../shared/url_opener.dart';
 import '../site/page_layout.dart';
@@ -14,6 +15,7 @@ import '../whatsapp/open_chat.dart';
 import 'inquiry_models.dart';
 import 'inquiry_repository.dart';
 import '../../core/text/site_text.dart';
+import '../../core/touch_text_menu.dart';
 
 /// Full contact / inquiry page (LED-03).
 ///
@@ -174,6 +176,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _name,
             decoration: InputDecoration(labelText: tx('contact.name')),
             textInputAction: TextInputAction.next,
@@ -182,15 +185,18 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           ),
           const SizedBox(height: 16),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _phone,
             decoration: InputDecoration(labelText: tx('contact.phone')),
             keyboardType: TextInputType.phone,
+            inputFormatters: phoneInput,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.telephoneNumber],
             validator: validateCustomerPhone,
           ),
           const SizedBox(height: 16),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _email,
             decoration: InputDecoration(labelText: tx('contact.email')),
             keyboardType: TextInputType.emailAddress,
@@ -211,6 +217,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           ),
           const SizedBox(height: 16),
           TextFormField(
+            contextMenuBuilder: touchTextMenu,
             controller: _message,
             decoration: InputDecoration(
               labelText: tx('contact.message'),
@@ -224,6 +231,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           ExcludeSemantics(
             child: Offstage(
               child: TextFormField(
+                contextMenuBuilder: touchTextMenu,
                 key: const Key('inquiry-honeypot'),
                 controller: _honeypot,
                 focusNode: FocusNode(

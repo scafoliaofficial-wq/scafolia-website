@@ -9,6 +9,7 @@ import 'analytics/forecast_page.dart';
 import 'cms/about_admin_page.dart';
 import 'cms/amc_admin_page.dart';
 import 'cms/cms_home_page.dart';
+import 'cms/gallery_admin_page.dart';
 import 'cms/hero_admin_page.dart';
 import 'cms/home_video_admin_page.dart';
 import 'cms/portfolio_admin_page.dart';
@@ -97,6 +98,8 @@ Widget buildAdminScreen(AdminScreen screen, GoRouterState state) {
       return const AboutAdminPage();
     case AdminScreen.cmsPortfolio:
       return const PortfolioAdminPage();
+    case AdminScreen.cmsGallery:
+      return const GalleryAdminPage();
     case AdminScreen.cmsAmc:
       return const AmcAdminPage();
     case AdminScreen.cmsTransformations:

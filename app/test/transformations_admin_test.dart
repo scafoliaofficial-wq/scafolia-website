@@ -13,6 +13,8 @@ import 'package:goldfish_aquarium/features/admin/cms/transformations_admin_page.
 import 'package:goldfish_aquarium/shared/admin_image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers.dart';
+
 class FakeBackend implements StorageBackend {
   @override
   Future<void> upload({
@@ -287,13 +289,7 @@ void main() {
   testWidgets('move and delete', (tester) async {
     final db = Db();
     await pump(tester, db);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('transformation-a')),
-        matching: find.byTooltip('Move down'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await dragRow(tester, find.byKey(const Key('transformation-a')), 110);
     expect(db.rows.firstWhere((r) => r['id'] == 'a')['sort_order'], 1);
     await tester.tap(
       find.descendant(

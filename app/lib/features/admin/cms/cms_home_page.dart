@@ -43,6 +43,12 @@ const cmsSections = <CmsSection>[
     Icons.collections_outlined,
   ),
   CmsSection(
+    'Gallery',
+    'Photos and videos on the Gallery page',
+    '/admin/cms/gallery',
+    Icons.photo_library_outlined,
+  ),
+  CmsSection(
     'Before & after',
     'Transformation photo pairs for the slider',
     '/admin/cms/transformations',

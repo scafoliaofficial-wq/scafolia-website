@@ -11,7 +11,6 @@ import '../../shared/url_opener.dart';
 import 'cms_models.dart';
 import 'cms_repository.dart';
 import '../site/page_layout.dart';
-import '../../shared/sample_label.dart';
 import '../../core/text/site_text.dart';
 
 /// About / Founder page: bio, credentials, milestone counters and press.
@@ -169,10 +168,6 @@ class _Milestones extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(m.label, textAlign: TextAlign.center),
-                    if (m.isSample) ...[
-                      const SizedBox(height: 6),
-                      SampleLabel(text: tx('sample.figure')),
-                    ],
                   ],
                 ),
               ),

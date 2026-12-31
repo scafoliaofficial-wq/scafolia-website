@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/state_views.dart';
 import 'admin_inventory_repository.dart';
+import '../../../shared/paste_cleanup.dart';
 import 'images_editor.dart';
 import 'item_draft.dart';
 import 'restock_settings_editor.dart';
 import 'variants_editor.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// Create (`/admin/inventory/new`) or edit (`/admin/inventory/:id`) an item.
 class ItemFormPage extends ConsumerWidget {
@@ -225,12 +227,14 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _name,
                   decoration: const InputDecoration(labelText: 'Name'),
                   validator: validateItemName,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _slug,
                   decoration: const InputDecoration(
                     labelText: 'URL name',
@@ -285,6 +289,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _description,
                   decoration: const InputDecoration(labelText: 'Description'),
                   minLines: 3,
@@ -302,7 +307,9 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                   onChanged: (v) => setState(() => _priceOnRequest = v),
                 ),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _price,
+                  inputFormatters: priceInput,
                   enabled: !_priceOnRequest,
                   decoration: const InputDecoration(
                     labelText: 'Price (₹)',
@@ -321,6 +328,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                   children: [
                     Expanded(
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         controller: _stock,
                         readOnly: !_isNew,
                         decoration: InputDecoration(
@@ -334,6 +342,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         controller: _lowStock,
                         decoration: const InputDecoration(
                           labelText: 'Low-stock level',
@@ -351,6 +360,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                   children: [
                     Expanded(
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         controller: _sku,
                         decoration: const InputDecoration(labelText: 'SKU'),
                       ),
@@ -358,6 +368,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextFormField(
+                        contextMenuBuilder: touchTextMenu,
                         controller: _barcode,
                         decoration: const InputDecoration(labelText: 'Barcode'),
                       ),
@@ -366,6 +377,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   controller: _packSpec,
                   decoration: const InputDecoration(
                     labelText: 'Pack / size',
@@ -394,6 +406,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                   children: [
                     Expanded(
                       child: TextField(
+                        contextMenuBuilder: touchTextMenu,
                         key: const Key('custom-badge'),
                         controller: _customBadge,
                         decoration: const InputDecoration(

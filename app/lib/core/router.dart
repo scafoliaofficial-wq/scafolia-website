@@ -224,6 +224,10 @@ List<RouteBase> _routes(PopupWatcher popups) => [
                 _admin(AdminScreen.cmsPortfolio, state),
           ),
           GoRoute(
+            path: 'gallery',
+            builder: (context, state) => _admin(AdminScreen.cmsGallery, state),
+          ),
+          GoRoute(
             path: 'amc',
             builder: (context, state) => _admin(AdminScreen.cmsAmc, state),
           ),

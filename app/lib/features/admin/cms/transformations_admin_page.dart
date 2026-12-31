@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,8 @@ import '../../../shared/state_views.dart';
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
 import '../widgets/admin_list_tile.dart';
+import '../widgets/admin_reorder_list.dart';
+import '../../../core/touch_text_menu.dart';
 
 /// `/admin/cms/transformations`: before/after pairs for the public slider.
 class TransformationsAdminPage extends ConsumerStatefulWidget {
@@ -41,6 +45,7 @@ class _TransformationsAdminPageState
     } finally {
       ref.invalidate(adminTransformationsProvider);
       refreshPublicTransformations(ref);
+      if (mounted) await waitForReload(ref, adminTransformationsProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -147,13 +152,17 @@ class _TransformationsAdminPageState
                         message:
                             'No before/after pairs yet. Add your first one.',
                       )
-                    : ListView.separated(
-                        itemCount: all.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) {
-                          final t = all[i];
+                    : AdminReorderList(
+                        items: all,
+                        keyOf: (t) => Key('transformation-${t.id}'),
+                        onMove: _busy
+                            ? null
+                            : (from, to) => _run(
+                                () => repo.moveTransformation(all, from, to),
+                              ),
+                        itemBuilder: (_, t, handle) {
                           return Card(
-                            key: Key('transformation-${t.id}'),
+                            margin: EdgeInsets.zero,
                             child: AdminListTile(
                               leading: SizedBox(
                                 width: 132,
@@ -184,32 +193,7 @@ class _TransformationsAdminPageState
                                   ? null
                                   : const Text('Hidden'),
                               actions: [
-                                IconButton(
-                                  tooltip: 'Move up',
-                                  icon: const Icon(Icons.arrow_upward),
-                                  onPressed: _busy || i == 0
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveTransformation(
-                                            all,
-                                            i,
-                                            -1,
-                                          ),
-                                        ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Move down',
-                                  icon: const Icon(Icons.arrow_downward),
-                                  onPressed: _busy || i == all.length - 1
-                                      ? null
-                                      : () => _run(
-                                          () => repo.moveTransformation(
-                                            all,
-                                            i,
-                                            1,
-                                          ),
-                                        ),
-                                ),
+                                handle,
                                 IconButton(
                                   tooltip: 'Edit',
                                   icon: const Icon(Icons.edit_outlined),
@@ -253,6 +237,9 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
   late String? _before = _initial.beforePath;
   late String? _after = _initial.afterPath;
   late bool _published = _initial.isPublished;
+
+  /// Photos still uploading, by slot.
+  final _uploading = <String, Uint8List?>{};
   String? _error;
 
   @override
@@ -291,10 +278,12 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
         children: [
           Text(label, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          if (path != null)
+          if (path != null || _uploading[keyName] != null)
             AdminPhoto(
               key: Key('$keyName-image'),
               path: path,
+              uploading: _uploading[keyName],
+              fit: BoxFit.contain,
               label: '$label photo',
             ),
           const SizedBox(height: 8),
@@ -304,6 +293,7 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
             label: path == null ? 'Upload' : 'Replace',
             uploadedNote: 'Uploaded. Press Save to keep it.',
             picker: widget.picker,
+            onPreview: (b) => setState(() => _uploading[keyName] = b),
             onUploaded: (up) => setState(() {
               set(up.path);
               _error = null;
@@ -350,6 +340,7 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
                   ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  contextMenuBuilder: touchTextMenu,
                   key: const Key('pair-caption'),
                   controller: _caption,
                   decoration: const InputDecoration(

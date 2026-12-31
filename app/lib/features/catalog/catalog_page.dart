@@ -16,6 +16,7 @@ import 'catalog_providers.dart';
 import 'catalog_repository.dart';
 import 'widgets/item_card.dart';
 import '../../core/text/site_text.dart';
+import '../../core/touch_text_menu.dart';
 
 /// How long to wait after the last keystroke before searching.
 const searchDebounce = Duration(milliseconds: 350);
@@ -104,6 +105,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextField(
+                    contextMenuBuilder: touchTextMenu,
                     controller: _searchController,
                     onChanged: _onSearchChanged,
                     textInputAction: TextInputAction.search,
