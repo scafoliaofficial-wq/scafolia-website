@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +14,8 @@ final imageUploadPipelineProvider = Provider<ImageUploadPipeline>(
 );
 
 /// Button that lets the admin choose an image, then validates, compresses and
-/// uploads it, showing the current step. Calls [onUploaded] with the result.
+/// uploads it, showing the picture and the current step. Calls [onUploaded]
+/// with the result; the page then shows the photo itself (see `AdminPhoto`).
 class AdminImagePicker extends ConsumerStatefulWidget {
   const AdminImagePicker({
     super.key,
@@ -19,13 +23,19 @@ class AdminImagePicker extends ConsumerStatefulWidget {
     required this.folder,
     required this.onUploaded,
     this.label = 'Upload image',
+    this.uploadedNote,
     this.picker,
   });
 
   final MediaBucket bucket;
   final String folder;
-  final ValueChanged<UploadedMedia> onUploaded;
+
+  /// If this returns a future, the preview stays until it is done.
+  final FutureOr<void> Function(UploadedMedia) onUploaded;
   final String label;
+
+  /// Shown after an upload, e.g. what to do to keep the photo.
+  final String? uploadedNote;
 
   /// Replaceable in tests; defaults to the browser file dialog.
   final ImagePickerFn? picker;
@@ -36,6 +46,8 @@ class AdminImagePicker extends ConsumerStatefulWidget {
 
 class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
   UploadStage? _stage;
+  Uint8List? _preview;
+  bool _uploaded = false;
   String? _error;
 
   bool get _busy => _stage != null;
@@ -43,12 +55,15 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
   String _stageText(UploadStage s) => switch (s) {
     UploadStage.validating => 'Checking image…',
     UploadStage.reading => 'Reading file…',
-    UploadStage.compressing => 'Compressing…',
+    UploadStage.compressing => 'Preparing…',
     UploadStage.uploading => 'Uploading…',
   };
 
   Future<void> _pick() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _uploaded = false;
+    });
     final pipeline = ref.read(imageUploadPipelineProvider);
     try {
       final file = await (widget.picker ?? pickImageFile)();
@@ -60,8 +75,13 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
         onStage: (s) {
           if (mounted) setState(() => _stage = s);
         },
+        onPreview: (bytes) {
+          if (mounted) setState(() => _preview = bytes);
+        },
       );
-      if (mounted) widget.onUploaded(result);
+      if (!mounted) return;
+      await widget.onUploaded(result);
+      if (mounted) setState(() => _uploaded = true);
     } on ImageValidationException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -72,7 +92,12 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
         );
       }
     } finally {
-      if (mounted) setState(() => _stage = null);
+      if (mounted) {
+        setState(() {
+          _stage = null;
+          _preview = null;
+        });
+      }
     }
   }
 
@@ -83,6 +108,26 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_preview != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 200,
+                  maxHeight: 200,
+                ),
+                child: Image.memory(
+                  _preview!,
+                  key: const Key('upload-preview'),
+                  semanticLabel: 'Photo being uploaded',
+                  opacity: const AlwaysStoppedAnimation(0.6),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
         OutlinedButton.icon(
           onPressed: _busy ? null : _pick,
           icon: _busy
@@ -94,6 +139,14 @@ class _AdminImagePickerState extends ConsumerState<AdminImagePicker> {
               : const Icon(Icons.upload),
           label: Text(stage == null ? widget.label : _stageText(stage)),
         ),
+        if (_uploaded && widget.uploadedNote != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(widget.uploadedNote!),
+            ),
+          ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),

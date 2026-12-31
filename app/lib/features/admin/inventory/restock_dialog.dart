@@ -96,6 +96,7 @@ class _RestockDialogState extends ConsumerState<RestockDialog> {
                       ),
                     ),
                   DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     key: const Key('restock-target'),
                     initialValue: _variantId,
                     decoration: const InputDecoration(

@@ -29,8 +29,12 @@ Map<String, dynamic> row(
   'catalog_variants': variants,
 };
 
-Future<void> pump(WidgetTester tester, AdminItemRows rows) async {
-  await tester.binding.setSurfaceSize(const Size(1200, 900));
+Future<void> pump(
+  WidgetTester tester,
+  AdminItemRows rows, {
+  Size size = const Size(1200, 900),
+}) async {
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
@@ -149,5 +153,25 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('Oranda'), findsOneWidget);
+  });
+
+  testWidgets('phone: the title stays on one line and every button fits', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () async => [row('1', 'Oranda')],
+      size: const Size(360, 740),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.text('Inventory')).height, lessThan(60));
+    for (final button in [
+      find.byKey(const Key('add-item')),
+      find.byKey(const Key('open-forecast')),
+      find.byKey(const Key('manage-categories')),
+      find.byTooltip('Refresh'),
+    ]) {
+      expect(tester.getRect(button).right, lessThanOrEqualTo(360));
+    }
   });
 }

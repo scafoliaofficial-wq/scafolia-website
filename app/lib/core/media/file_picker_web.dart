@@ -10,13 +10,25 @@ Future<PickedFile?> pickImageFile() =>
 
 Future<PickedFile?> pickVideoFile() => _pickFile('video/mp4');
 
+/// The input of the dialog that was opened last. Kept so it can be cleaned up
+/// in browsers that do not report a dismissed dialog.
+web.HTMLInputElement? _openInput;
+
 Future<PickedFile?> _pickFile(String accept) {
   final done = Completer<PickedFile?>();
   final input = web.HTMLInputElement()
     ..type = 'file'
-    ..accept = accept;
+    ..accept = accept
+    ..style.display = 'none';
+
+  // Must be in the page: Safari on iPhone and iPad can drop an input that is
+  // not, and then the chosen photo never arrives.
+  _openInput?.remove();
+  _openInput = input;
+  web.document.body!.append(input);
 
   input.onchange = ((web.Event _) {
+    input.remove();
     final files = input.files;
     final file = (files == null || files.length == 0) ? null : files.item(0);
     if (done.isCompleted) return;
@@ -39,6 +51,7 @@ Future<PickedFile?> _pickFile(String accept) {
 
   // Fires when the dialog is dismissed without a choice (modern browsers).
   input.oncancel = ((web.Event _) {
+    input.remove();
     if (!done.isCompleted) done.complete(null);
   }).toJS;
 

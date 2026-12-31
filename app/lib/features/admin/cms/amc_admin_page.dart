@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/state_views.dart';
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
+import '../widgets/admin_list_tile.dart';
 
 /// `/admin/cms/amc`: the maintenance plan tiers shown on the public AMC page.
 class AmcAdminPage extends ConsumerStatefulWidget {
@@ -140,7 +141,7 @@ class _AmcAdminPageState extends ConsumerState<AmcAdminPage> {
                           final t = all[i];
                           return Card(
                             key: Key('tier-${t.id}'),
-                            child: ListTile(
+                            child: AdminListTile(
                               title: Text(t.name),
                               subtitle: Text(
                                 [
@@ -150,41 +151,38 @@ class _AmcAdminPageState extends ConsumerState<AmcAdminPage> {
                                   if (!t.isPublished) 'Hidden',
                                 ].join(' · '),
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Move up',
-                                    icon: const Icon(Icons.arrow_upward),
-                                    onPressed: _busy || i == 0
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveTier(all, i, -1),
-                                          ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Move down',
-                                    icon: const Icon(Icons.arrow_downward),
-                                    onPressed: _busy || i == all.length - 1
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveTier(all, i, 1),
-                                          ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Edit',
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _edit(all, existing: t),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete',
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: _busy ? null : () => _delete(t),
-                                  ),
-                                ],
-                              ),
+                              actions: [
+                                IconButton(
+                                  tooltip: 'Move up',
+                                  icon: const Icon(Icons.arrow_upward),
+                                  onPressed: _busy || i == 0
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveTier(all, i, -1),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Move down',
+                                  icon: const Icon(Icons.arrow_downward),
+                                  onPressed: _busy || i == all.length - 1
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveTier(all, i, 1),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Edit',
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _edit(all, existing: t),
+                                ),
+                                IconButton(
+                                  tooltip: 'Delete',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: _busy ? null : () => _delete(t),
+                                ),
+                              ],
                             ),
                           );
                         },
@@ -288,21 +286,19 @@ class _TierDialogState extends State<_TierDialog> {
                 const SizedBox(height: 16),
                 Text('Features', style: Theme.of(context).textTheme.titleSmall),
                 for (var i = 0; i < _features.length; i++)
-                  Row(
+                  FieldsWithActions(
                     key: ObjectKey(_features[i]),
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          key: Key('feature-$i'),
-                          controller: _features[i],
-                          decoration: InputDecoration(
-                            labelText: 'Feature ${i + 1}',
-                          ),
-                          validator: (v) => (v ?? '').trim().length > 120
-                              ? 'At most 120 characters'
-                              : null,
-                        ),
+                    fields: TextFormField(
+                      key: Key('feature-$i'),
+                      controller: _features[i],
+                      decoration: InputDecoration(
+                        labelText: 'Feature ${i + 1}',
                       ),
+                      validator: (v) => (v ?? '').trim().length > 120
+                          ? 'At most 120 characters'
+                          : null,
+                    ),
+                    actions: [
                       IconButton(
                         tooltip: 'Move feature ${i + 1} up',
                         icon: const Icon(Icons.arrow_upward),

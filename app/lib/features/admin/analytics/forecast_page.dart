@@ -124,66 +124,65 @@ class _ForecastPageState extends ConsumerState<ForecastPage> {
 
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Back to inventory',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go('/admin/inventory'),
-              ),
-              Expanded(
-                child: Text(
-                  'Stock forecast',
-                  style: theme.textTheme.headlineSmall,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Refresh',
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(forecastProvider),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.only(left: 48, bottom: 8),
-            child: Text(
-              'Based on recent sales (70% last 7 days, 30% last 30 days). '
-              '"Reorder" covers the lead time plus the safety buffer.',
-            ),
-          ),
-          if (all != null)
-            Wrap(
-              spacing: 8,
+      child: AdminDataTable<ForecastRow>(
+        minTableWidth: 1040,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                for (final f in ForecastFilter.values)
-                  ChoiceChip(
-                    key: Key('forecast-filter-${f.name}'),
-                    label: Text('${f.label} (${all.where(f.matches).length})'),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
+                IconButton(
+                  tooltip: 'Back to inventory',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go('/admin/inventory'),
+                ),
+                Expanded(
+                  child: Text(
+                    'Stock forecast',
+                    style: theme.textTheme.headlineSmall,
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Refresh',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(forecastProvider),
+                ),
               ],
             ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: AdminDataTable<ForecastRow>(
-              columns: columns,
-              rows: shown,
-              isLoading: forecast.isLoading && !forecast.hasValue,
-              error: forecast.hasError && !forecast.hasValue
-                  ? forecast.error
-                  : null,
-              onRetry: () => ref.invalidate(forecastProvider),
-              emptyMessage: _filter == ForecastFilter.all
-                  ? 'Nothing to forecast yet.'
-                  : 'Nothing needs action right now.',
-              initialSortColumn: 7, // urgency, most urgent first
+            const Padding(
+              padding: EdgeInsets.only(left: 48, bottom: 8),
+              child: Text(
+                'Based on recent sales (70% last 7 days, 30% last 30 days). '
+                '"Reorder" covers the lead time plus the safety buffer.',
+              ),
             ),
-          ),
-        ],
+            if (all != null)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final f in ForecastFilter.values)
+                    ChoiceChip(
+                      key: Key('forecast-filter-${f.name}'),
+                      label: Text(
+                        '${f.label} (${all.where(f.matches).length})',
+                      ),
+                      selected: _filter == f,
+                      onSelected: (_) => setState(() => _filter = f),
+                    ),
+                ],
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+        columns: columns,
+        rows: shown,
+        isLoading: forecast.isLoading && !forecast.hasValue,
+        error: forecast.hasError && !forecast.hasValue ? forecast.error : null,
+        onRetry: () => ref.invalidate(forecastProvider),
+        emptyMessage: _filter == ForecastFilter.all
+            ? 'Nothing to forecast yet.'
+            : 'Nothing needs action right now.',
+        initialSortColumn: 7, // urgency, most urgent first
       ),
     );
   }

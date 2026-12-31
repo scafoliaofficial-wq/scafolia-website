@@ -82,8 +82,25 @@ class AdminShell extends ConsumerWidget {
     router.go('/admin/login');
   }
 
+  // Dialogs opened from here take this theme along: on a phone they get
+  // nearly the full width for their forms.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        dialogTheme: theme.dialogTheme.copyWith(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+        ),
+      ),
+      child: _frame(context, ref),
+    );
+  }
+
+  Widget _frame(BuildContext context, WidgetRef ref) {
     final selected = adminIndexFor(location);
     final unread = ref.watch(unreadLeadCountProvider).value ?? 0;
     // A new lead should show up in the list without a manual refresh.

@@ -164,8 +164,6 @@ class _AdminReviewsPageState extends ConsumerState<AdminReviewsPage> {
                                           style: theme.textTheme.titleMedium,
                                         ),
                                       ),
-                                      StarRating(rating: r.rating.toDouble()),
-                                      const SizedBox(width: 8),
                                       Chip(
                                         key: Key('status-${r.id}'),
                                         label: Text(r.status.label),
@@ -173,6 +171,7 @@ class _AdminReviewsPageState extends ConsumerState<AdminReviewsPage> {
                                       ),
                                     ],
                                   ),
+                                  StarRating(rating: r.rating.toDouble()),
                                   const SizedBox(height: 4),
                                   Text(
                                     '${r.serviceTag} · ${date.format(r.createdAt)}',

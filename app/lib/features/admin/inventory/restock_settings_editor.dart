@@ -131,6 +131,7 @@ class _FormState extends ConsumerState<_Form> {
                   decoration: const InputDecoration(
                     labelText: 'Lead time (days)',
                     helperText: 'From ordering to arriving',
+                    helperMaxLines: 2,
                   ),
                   keyboardType: TextInputType.number,
                   validator: validateLeadTime,
@@ -144,6 +145,7 @@ class _FormState extends ConsumerState<_Form> {
                   decoration: const InputDecoration(
                     labelText: 'Safety buffer (units)',
                     helperText: 'Spare stock to keep',
+                    helperMaxLines: 2,
                   ),
                   keyboardType: TextInputType.number,
                   validator: validateSafetyBuffer,

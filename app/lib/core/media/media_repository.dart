@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../supabase_client.dart';
 import 'image_sizing.dart';
+import 'recent_uploads.dart';
 
 /// Buckets created in the security migration (public read, admin write).
 enum MediaBucket {
@@ -115,6 +116,7 @@ class MediaRepository {
       contentType: mimeType,
       cacheSeconds: immutableCacheSeconds,
     );
+    if (mimeType.startsWith('image/')) RecentUploads.add(path, bytes);
     return UploadedMedia(
       bucket: bucket,
       path: path,

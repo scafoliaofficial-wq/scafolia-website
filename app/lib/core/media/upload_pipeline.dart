@@ -17,6 +17,7 @@ typedef CompressFn = Future<CompressedImage> Function(
 ///
 /// Throws [ImageValidationException] with a friendly message for bad files.
 /// Other errors (network, permission) propagate unchanged.
+/// `onPreview` gets the finished picture just before it is sent.
 class ImageUploadPipeline {
   ImageUploadPipeline({required this.repository, CompressFn? compress})
     : _compress = compress ?? _defaultCompress;
@@ -34,6 +35,7 @@ class ImageUploadPipeline {
     required MediaBucket bucket,
     required String folder,
     void Function(UploadStage stage)? onStage,
+    void Function(Uint8List bytes)? onPreview,
   }) async {
     onStage?.call(UploadStage.validating);
     validateImagePick(
@@ -50,6 +52,7 @@ class ImageUploadPipeline {
     onStage?.call(UploadStage.compressing);
     final compressed = await _compress(raw, inputMimeType: realMime);
 
+    onPreview?.call(compressed.bytes);
     onStage?.call(UploadStage.uploading);
     return repository.upload(
       bucket: bucket,
