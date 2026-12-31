@@ -157,72 +157,79 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
 
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Inventory', style: theme.textTheme.headlineSmall),
-              ),
-              TextButton.icon(
-                key: const Key('open-forecast'),
-                onPressed: () => context.go('/admin/inventory/forecast'),
-                icon: const Icon(Icons.trending_up),
-                label: const Text('Forecast'),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                key: const Key('manage-categories'),
-                onPressed: () => context.go('/admin/inventory/categories'),
-                icon: const Icon(Icons.category_outlined),
-                label: const Text('Categories'),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.icon(
-                key: const Key('add-item'),
-                onPressed: () => context.go('/admin/inventory/new'),
-                icon: const Icon(Icons.add),
-                label: const Text('Add item'),
-              ),
-              IconButton(
-                tooltip: 'Refresh',
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(adminItemsProvider),
-              ),
-            ],
-          ),
-          if (all != null) ...[
-            const SizedBox(height: 8),
+      child: AdminDataTable<AdminItem>(
+        minTableWidth: 1040,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Wraps: the buttons do not fit beside each other on a phone.
             Wrap(
               spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (final f in StockFilter.values)
-                  ChoiceChip(
-                    key: Key('filter-${f.name}'),
-                    label: Text('${f.label} (${all.where(f.matches).length})'),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Text(
+                    'Inventory',
+                    style: theme.textTheme.headlineSmall,
                   ),
+                ),
+                FilledButton.icon(
+                  key: const Key('add-item'),
+                  onPressed: () => context.go('/admin/inventory/new'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add item'),
+                ),
+                TextButton.icon(
+                  key: const Key('open-forecast'),
+                  onPressed: () => context.go('/admin/inventory/forecast'),
+                  icon: const Icon(Icons.trending_up),
+                  label: const Text('Forecast'),
+                ),
+                TextButton.icon(
+                  key: const Key('manage-categories'),
+                  onPressed: () => context.go('/admin/inventory/categories'),
+                  icon: const Icon(Icons.category_outlined),
+                  label: const Text('Categories'),
+                ),
+                IconButton(
+                  tooltip: 'Refresh',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(adminItemsProvider),
+                ),
               ],
             ),
+            if (all != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final f in StockFilter.values)
+                    ChoiceChip(
+                      key: Key('filter-${f.name}'),
+                      label: Text(
+                        '${f.label} (${all.where(f.matches).length})',
+                      ),
+                      selected: _filter == f,
+                      onSelected: (_) => setState(() => _filter = f),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
           ],
-          const SizedBox(height: 8),
-          Expanded(
-            child: AdminDataTable<AdminItem>(
-              columns: columns,
-              rows: shown,
-              isLoading: items.isLoading && !items.hasValue,
-              error: items.hasError && !items.hasValue ? items.error : null,
-              onRetry: () => ref.invalidate(adminItemsProvider),
-              emptyMessage: _filter == StockFilter.all
-                  ? 'No items yet.'
-                  : 'No items match this filter.',
-              initialSortColumn: 0,
-              onRowTap: (i) => context.go('/admin/inventory/${i.id}'),
-            ),
-          ),
-        ],
+        ),
+        columns: columns,
+        rows: shown,
+        isLoading: items.isLoading && !items.hasValue,
+        error: items.hasError && !items.hasValue ? items.error : null,
+        onRetry: () => ref.invalidate(adminItemsProvider),
+        emptyMessage: _filter == StockFilter.all
+            ? 'No items yet.'
+            : 'No items match this filter.',
+        initialSortColumn: 0,
+        onRowTap: (i) => context.go('/admin/inventory/${i.id}'),
       ),
     );
   }

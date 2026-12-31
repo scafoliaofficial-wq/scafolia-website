@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/state_views.dart';
+import '../widgets/admin_list_tile.dart';
 import 'admin_inventory_repository.dart';
 import 'item_draft.dart';
 import 'variant_draft.dart';
@@ -216,27 +217,31 @@ class _VariantsFormState extends ConsumerState<_VariantsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 2,
-              child: TextFormField(
-                key: Key('variant-label-$i'),
-                controller: r.label,
-                decoration: const InputDecoration(labelText: 'Label'),
-                onChanged: (_) => _touch(),
-                validator: validateVariantLabel,
+        FieldsWithActions(
+          fields: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  key: Key('variant-label-$i'),
+                  controller: r.label,
+                  decoration: const InputDecoration(labelText: 'Label'),
+                  onChanged: (_) => _touch(),
+                  validator: validateVariantLabel,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
-                controller: r.size,
-                decoration: const InputDecoration(labelText: 'Size class'),
-                onChanged: (_) => _touch(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
+                  controller: r.size,
+                  decoration: const InputDecoration(labelText: 'Size class'),
+                  onChanged: (_) => _touch(),
+                ),
               ),
-            ),
+            ],
+          ),
+          actions: [
             IconButton(
               tooltip: 'Move up',
               icon: const Icon(Icons.arrow_upward),

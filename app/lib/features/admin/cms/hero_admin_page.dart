@@ -199,32 +199,42 @@ class _HeroFormState extends ConsumerState<_HeroForm> {
       borderRadius: BorderRadius.circular(12),
       child: AspectRatio(
         aspectRatio: phone ? 390 / 692 : 16 / 7.5,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            HeroMediaView(
-              key: ValueKey((media.image, media.video)),
-              media: media,
-              phone: phone,
-            ),
-            HeroShade(phone: phone),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, phone ? 72 : 48),
-                child: Text(
-                  tx('home.hero.title'),
-                  style: TextStyle(
-                    fontFamily: displayFontFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: phone ? 22 : 28,
-                    height: 1.05,
-                    color: Colors.white,
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
+            fit: StackFit.expand,
+            children: [
+              HeroMediaView(
+                key: ValueKey((media.image, media.video)),
+                media: media,
+                phone: phone,
+              ),
+              HeroShade(phone: phone),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    phone ? 72 : (box.maxWidth * 0.1).clamp(16.0, 48.0),
+                  ),
+                  child: Text(
+                    tx('home.hero.title'),
+                    style: TextStyle(
+                      fontFamily: displayFontFamily,
+                      fontWeight: FontWeight.w600,
+                      // Shrinks with the preview, so it is never cut off.
+                      fontSize: phone
+                          ? 22
+                          : (box.maxWidth * 0.07).clamp(14.0, 28.0),
+                      height: 1.05,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

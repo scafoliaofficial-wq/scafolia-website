@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/media/file_picker.dart';
 import '../../../core/media/media_repository.dart';
-import '../../../core/media/media_url.dart';
 import '../../../shared/admin_image_picker.dart';
-import '../../../shared/app_network_image.dart';
+import '../../../shared/admin_photo.dart';
 import '../../../shared/state_views.dart';
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
+import '../widgets/admin_list_tile.dart';
 
 /// `/admin/cms/transformations`: before/after pairs for the public slider.
 class TransformationsAdminPage extends ConsumerStatefulWidget {
@@ -103,7 +103,6 @@ class _TransformationsAdminPageState
   Widget build(BuildContext context) {
     final list = ref.watch(adminTransformationsProvider);
     final repo = ref.read(adminCmsRepositoryProvider);
-    final mediaUrl = ref.watch(mediaUrlProvider);
     return Material(
       type: MaterialType.transparency,
       child: Padding(
@@ -155,24 +154,22 @@ class _TransformationsAdminPageState
                           final t = all[i];
                           return Card(
                             key: Key('transformation-${t.id}'),
-                            child: ListTile(
+                            child: AdminListTile(
                               leading: SizedBox(
                                 width: 132,
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: AppNetworkImage(
-                                        url: mediaUrl(t.beforePath),
-                                        aspectRatio: 1,
-                                        semanticLabel: 'Before',
+                                      child: AdminPhoto(
+                                        path: t.beforePath,
+                                        label: 'Before',
                                       ),
                                     ),
                                     const SizedBox(width: 4),
                                     Expanded(
-                                      child: AppNetworkImage(
-                                        url: mediaUrl(t.afterPath),
-                                        aspectRatio: 1,
-                                        semanticLabel: 'After',
+                                      child: AdminPhoto(
+                                        path: t.afterPath,
+                                        label: 'After',
                                       ),
                                     ),
                                   ],
@@ -186,49 +183,46 @@ class _TransformationsAdminPageState
                               subtitle: t.isPublished
                                   ? null
                                   : const Text('Hidden'),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Move up',
-                                    icon: const Icon(Icons.arrow_upward),
-                                    onPressed: _busy || i == 0
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveTransformation(
-                                              all,
-                                              i,
-                                              -1,
-                                            ),
+                              actions: [
+                                IconButton(
+                                  tooltip: 'Move up',
+                                  icon: const Icon(Icons.arrow_upward),
+                                  onPressed: _busy || i == 0
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveTransformation(
+                                            all,
+                                            i,
+                                            -1,
                                           ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Move down',
-                                    icon: const Icon(Icons.arrow_downward),
-                                    onPressed: _busy || i == all.length - 1
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveTransformation(
-                                              all,
-                                              i,
-                                              1,
-                                            ),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Move down',
+                                  icon: const Icon(Icons.arrow_downward),
+                                  onPressed: _busy || i == all.length - 1
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveTransformation(
+                                            all,
+                                            i,
+                                            1,
                                           ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Edit',
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _edit(all, existing: t),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete',
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: _busy ? null : () => _delete(t),
-                                  ),
-                                ],
-                              ),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Edit',
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _edit(all, existing: t),
+                                ),
+                                IconButton(
+                                  tooltip: 'Delete',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: _busy ? null : () => _delete(t),
+                                ),
+                              ],
                             ),
                           );
                         },
@@ -291,7 +285,6 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
     String? path,
     ValueChanged<String?> set,
   ) {
-    final mediaUrl = ref.watch(mediaUrlProvider);
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,16 +292,17 @@ class _PairDialogState extends ConsumerState<_PairDialog> {
           Text(label, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
           if (path != null)
-            AppNetworkImage(
+            AdminPhoto(
               key: Key('$keyName-image'),
-              url: mediaUrl(path),
-              aspectRatio: 1,
-              semanticLabel: '$label photo',
+              path: path,
+              label: '$label photo',
             ),
+          const SizedBox(height: 8),
           AdminImagePicker(
             bucket: MediaBucket.publicMedia,
             folder: 'transformations',
             label: path == null ? 'Upload' : 'Replace',
+            uploadedNote: 'Uploaded. Press Save to keep it.',
             picker: widget.picker,
             onUploaded: (up) => setState(() {
               set(up.path);

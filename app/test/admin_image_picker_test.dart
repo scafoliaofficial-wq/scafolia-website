@@ -184,6 +184,44 @@ void main() {
       expect(find.text('Upload image'), findsOneWidget); // back to idle
     });
 
+    testWidgets('shows the photo until the page has taken it over', (
+      tester,
+    ) async {
+      final saved = Completer<void>();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            imageUploadPipelineProvider.overrideWithValue(
+              ImageUploadPipeline(
+                repository: MediaRepository(backend),
+                compress: fakeCompress,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: AdminImagePicker(
+                bucket: MediaBucket.publicMedia,
+                folder: 'items',
+                uploadedNote: 'Press Save',
+                picker: () async => pickedFile(),
+                onUploaded: (_) => saved.future,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Upload image'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('upload-preview')), findsOneWidget);
+      expect(find.text('Press Save'), findsNothing);
+      saved.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('upload-preview')), findsNothing);
+      expect(find.text('Press Save'), findsOneWidget);
+    });
+
     testWidgets('cancelling the dialog does nothing', (tester) async {
       final uploaded = await pump(tester, picker: () async => null);
       await tester.tap(find.text('Upload image'));

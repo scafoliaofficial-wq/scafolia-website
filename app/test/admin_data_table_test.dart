@@ -186,4 +186,40 @@ void main() {
     final zed = tester.getTopLeft(find.text('Zed')).dy;
     expect(abe, lessThan(zed));
   });
+
+  testWidgets('narrow: rows are cards that keep every value, tap and sort', (
+    tester,
+  ) async {
+    Row1? tapped;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 328,
+              height: 600,
+              child: AdminDataTable<Row1>(
+                columns: columns,
+                rows: data,
+                header: const Text('Header'),
+                initialSortColumn: 1,
+                onRowTap: (r) => tapped = r,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DataTable), findsNothing);
+    expect(find.text('Header'), findsOneWidget);
+    expect(find.text('Qty'), findsWidgets);
+    expect(order(tester).take(2), ['Comet', 'Oranda']);
+    await tester.tap(find.text('Oranda'));
+    expect(tapped?.name, 'Oranda');
+    await tester.tap(find.byTooltip('Smallest first'));
+    await tester.pump();
+    expect(order(tester).take(2), ['Ranchu', 'Oranda']);
+  });
 }

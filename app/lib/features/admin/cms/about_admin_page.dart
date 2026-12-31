@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/media/file_picker.dart';
 import '../../../core/media/media_repository.dart';
-import '../../../core/media/media_url.dart';
 import '../../../shared/admin_image_picker.dart';
-import '../../../shared/app_network_image.dart';
+import '../../../shared/admin_photo.dart';
 import '../../../shared/state_views.dart';
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
+import '../widgets/admin_list_tile.dart';
 
 /// `/admin/cms/about`: founder profile, milestones (counters) and press
 /// highlights, as shown on the public About page.
@@ -163,7 +163,6 @@ class _FounderFormState extends ConsumerState<_FounderForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final mediaUrl = ref.watch(mediaUrlProvider);
     return Form(
       key: _formKey,
       child: Column(
@@ -175,21 +174,23 @@ class _FounderFormState extends ConsumerState<_FounderForm> {
             Align(
               alignment: Alignment.centerLeft,
               child: SizedBox(
-                width: 140,
-                child: AppNetworkImage(
+                width: 180,
+                child: AdminPhoto(
                   key: const Key('founder-photo'),
-                  url: mediaUrl(_photo!),
-                  aspectRatio: 1,
-                  semanticLabel: 'Founder photo',
+                  path: _photo!,
+                  label: 'Founder photo',
                 ),
               ),
             ),
-          Row(
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
             children: [
               AdminImagePicker(
                 bucket: MediaBucket.publicMedia,
                 folder: 'cms',
                 label: _photo == null ? 'Upload photo' : 'Replace photo',
+                uploadedNote: 'Uploaded. Press Save to keep it.',
                 picker: widget.picker,
                 onUploaded: (up) => setState(() => _photo = up.path),
               ),
@@ -345,59 +346,55 @@ class _MilestonesSectionState extends ConsumerState<_MilestonesSection> {
                   child: Column(
                     children: [
                       for (var i = 0; i < all.length; i++)
-                        ListTile(
+                        AdminListTile(
                           key: Key('milestone-${all[i].id}'),
                           title: Text(
                             '${all[i].value}${all[i].suffix} ${all[i].label}',
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: 'Move up',
-                                icon: const Icon(Icons.arrow_upward),
-                                onPressed: _busy || i == 0
-                                    ? null
-                                    : () => _run(
-                                        () => repo.moveMilestone(all, i, -1),
-                                      ),
-                              ),
-                              IconButton(
-                                tooltip: 'Move down',
-                                icon: const Icon(Icons.arrow_downward),
-                                onPressed: _busy || i == all.length - 1
-                                    ? null
-                                    : () => _run(
-                                        () => repo.moveMilestone(all, i, 1),
-                                      ),
-                              ),
-                              IconButton(
-                                tooltip: 'Edit',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: _busy
-                                    ? null
-                                    : () => _edit(all, existing: all[i]),
-                              ),
-                              IconButton(
-                                tooltip: 'Delete',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: _busy
-                                    ? null
-                                    : () async {
-                                        if (await _confirmDelete(
-                                          context,
-                                          'this milestone',
-                                        )) {
-                                          await _run(
-                                            () =>
-                                                repo.deleteMilestone(all[i].id),
-                                            'Milestone deleted.',
-                                          );
-                                        }
-                                      },
-                              ),
-                            ],
-                          ),
+                          actions: [
+                            IconButton(
+                              tooltip: 'Move up',
+                              icon: const Icon(Icons.arrow_upward),
+                              onPressed: _busy || i == 0
+                                  ? null
+                                  : () => _run(
+                                      () => repo.moveMilestone(all, i, -1),
+                                    ),
+                            ),
+                            IconButton(
+                              tooltip: 'Move down',
+                              icon: const Icon(Icons.arrow_downward),
+                              onPressed: _busy || i == all.length - 1
+                                  ? null
+                                  : () => _run(
+                                      () => repo.moveMilestone(all, i, 1),
+                                    ),
+                            ),
+                            IconButton(
+                              tooltip: 'Edit',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _edit(all, existing: all[i]),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      if (await _confirmDelete(
+                                        context,
+                                        'this milestone',
+                                      )) {
+                                        await _run(
+                                          () => repo.deleteMilestone(all[i].id),
+                                          'Milestone deleted.',
+                                        );
+                                      }
+                                    },
+                            ),
+                          ],
                         ),
                     ],
                   ),
@@ -451,34 +448,38 @@ class _MilestoneDialogState extends State<_MilestoneDialog> {
         width: 380,
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                key: const Key('milestone-label'),
-                controller: _label,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Label (e.g. Tanks built)',
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  key: const Key('milestone-label'),
+                  controller: _label,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Label (e.g. Tanks built)',
+                  ),
+                  validator: validateMilestoneLabel,
                 ),
-                validator: validateMilestoneLabel,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('milestone-value'),
-                controller: _value,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Number'),
-                validator: validateMilestoneValue,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('milestone-suffix'),
-                controller: _suffix,
-                decoration: const InputDecoration(labelText: 'Suffix (e.g. +)'),
-                validator: validateMilestoneSuffix,
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('milestone-value'),
+                  controller: _value,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Number'),
+                  validator: validateMilestoneValue,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('milestone-suffix'),
+                  controller: _suffix,
+                  decoration: const InputDecoration(
+                    labelText: 'Suffix (e.g. +)',
+                  ),
+                  validator: validateMilestoneSuffix,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -601,7 +602,7 @@ class _PressSectionState extends ConsumerState<_PressSection> {
                   child: Column(
                     children: [
                       for (var i = 0; i < all.length; i++)
-                        ListTile(
+                        AdminListTile(
                           key: Key('press-${all[i].id}'),
                           title: Text(all[i].title),
                           subtitle: Text(
@@ -615,52 +616,47 @@ class _PressSectionState extends ConsumerState<_PressSection> {
                                 ),
                             ].join(' · '),
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: 'Move up',
-                                icon: const Icon(Icons.arrow_upward),
-                                onPressed: _busy || i == 0
-                                    ? null
-                                    : () => _run(
-                                        () => repo.movePress(all, i, -1),
-                                      ),
-                              ),
-                              IconButton(
-                                tooltip: 'Move down',
-                                icon: const Icon(Icons.arrow_downward),
-                                onPressed: _busy || i == all.length - 1
-                                    ? null
-                                    : () =>
-                                          _run(() => repo.movePress(all, i, 1)),
-                              ),
-                              IconButton(
-                                tooltip: 'Edit',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: _busy
-                                    ? null
-                                    : () => _edit(all, existing: all[i]),
-                              ),
-                              IconButton(
-                                tooltip: 'Delete',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: _busy
-                                    ? null
-                                    : () async {
-                                        if (await _confirmDelete(
-                                          context,
-                                          'this press highlight',
-                                        )) {
-                                          await _run(
-                                            () => repo.deletePress(all[i].id),
-                                            'Press highlight deleted.',
-                                          );
-                                        }
-                                      },
-                              ),
-                            ],
-                          ),
+                          actions: [
+                            IconButton(
+                              tooltip: 'Move up',
+                              icon: const Icon(Icons.arrow_upward),
+                              onPressed: _busy || i == 0
+                                  ? null
+                                  : () =>
+                                        _run(() => repo.movePress(all, i, -1)),
+                            ),
+                            IconButton(
+                              tooltip: 'Move down',
+                              icon: const Icon(Icons.arrow_downward),
+                              onPressed: _busy || i == all.length - 1
+                                  ? null
+                                  : () => _run(() => repo.movePress(all, i, 1)),
+                            ),
+                            IconButton(
+                              tooltip: 'Edit',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _edit(all, existing: all[i]),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      if (await _confirmDelete(
+                                        context,
+                                        'this press highlight',
+                                      )) {
+                                        await _run(
+                                          () => repo.deletePress(all[i].id),
+                                          'Press highlight deleted.',
+                                        );
+                                      }
+                                    },
+                            ),
+                          ],
                         ),
                     ],
                   ),

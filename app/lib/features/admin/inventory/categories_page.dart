@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/admin_data_table.dart';
+import '../../../core/responsive.dart';
 import 'admin_category.dart';
 import 'admin_inventory_repository.dart';
 import 'item_draft.dart';
@@ -131,48 +132,50 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
 
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Back to inventory',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go('/admin/inventory'),
-              ),
-              Expanded(
-                child: Text('Categories', style: theme.textTheme.headlineSmall),
-              ),
-              FilledButton.icon(
-                key: const Key('add-category'),
-                onPressed: () => _edit(),
-                icon: const Icon(Icons.add),
-                label: const Text('Add category'),
-              ),
-            ],
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _error!,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+      child: AdminDataTable<AdminCategory>(
+        minTableWidth: 960,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Back to inventory',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go('/admin/inventory'),
+                ),
+                Expanded(
+                  child: Text(
+                    'Categories',
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                ),
+                FilledButton.icon(
+                  key: const Key('add-category'),
+                  onPressed: () => _edit(),
+                  icon: const Icon(Icons.add),
+                  label: Text(context.isMobile ? 'Add' : 'Add category'),
+                ),
+              ],
             ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: AdminDataTable<AdminCategory>(
-              columns: columns,
-              rows: cats.value,
-              isLoading: cats.isLoading && !cats.hasValue,
-              error: cats.hasError && !cats.hasValue ? cats.error : null,
-              onRetry: () => ref.invalidate(adminCategoryListProvider),
-              emptyMessage: 'No categories yet.',
-              onRowTap: (c) => _edit(existing: c),
-            ),
-          ),
-        ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+        columns: columns,
+        rows: cats.value,
+        isLoading: cats.isLoading && !cats.hasValue,
+        error: cats.hasError && !cats.hasValue ? cats.error : null,
+        onRetry: () => ref.invalidate(adminCategoryListProvider),
+        emptyMessage: 'No categories yet.',
+        onRowTap: (c) => _edit(existing: c),
       ),
     );
   }
@@ -262,6 +265,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _kind,
                   decoration: InputDecoration(
                     labelText: 'Type',

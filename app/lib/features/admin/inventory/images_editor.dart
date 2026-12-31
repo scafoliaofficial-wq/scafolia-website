@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/media/file_picker.dart';
 import '../../../core/media/media_repository.dart';
-import '../../../core/media/media_url.dart';
 import '../../../shared/admin_image_picker.dart';
-import '../../../shared/app_network_image.dart';
+import '../../../shared/admin_photo.dart';
 import '../../../shared/state_views.dart';
 import 'admin_inventory_repository.dart';
 import 'item_image_model.dart';
@@ -115,8 +114,18 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
                   folder: 'items',
                   label: 'Upload photo',
                   picker: widget.picker,
-                  onUploaded: (up) =>
-                      _run(() => _repo.addImage(widget.itemId, up.path, list)),
+                  onUploaded: (up) async {
+                    await _run(
+                      () => _repo.addImage(widget.itemId, up.path, list),
+                    );
+                    if (!mounted) return;
+                    // Keep the preview until the photo is in the list above.
+                    try {
+                      await ref.read(adminImagesProvider(widget.itemId).future);
+                    } catch (_) {
+                      // The list shows its own error.
+                    }
+                  },
                 ),
               ),
             ],
@@ -132,7 +141,6 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
 
   Widget _tile(BuildContext context, List<AdminImage> list, int i) {
     final image = list[i];
-    final mediaUrl = ref.watch(mediaUrlProvider);
     final enabled = !_busy;
     // Four 48 px icon buttons plus the card margin need 200 px.
     return SizedBox(
@@ -143,11 +151,7 @@ class _ImagesEditorState extends ConsumerState<ImagesEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppNetworkImage(
-              url: mediaUrl(image.path),
-              aspectRatio: 1,
-              semanticLabel: image.alt ?? 'Photo ${i + 1}',
-            ),
+            AdminPhoto(path: image.path, label: image.alt ?? 'Photo ${i + 1}'),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

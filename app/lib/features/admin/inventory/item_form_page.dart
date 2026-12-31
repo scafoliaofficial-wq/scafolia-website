@@ -242,6 +242,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _kind,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [
@@ -265,6 +266,7 @@ class _ItemFormState extends ConsumerState<ItemForm> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
+                  isExpanded: true,
                   key: ValueKey('cat-$_kind'),
                   initialValue: _categoryId,
                   decoration: const InputDecoration(labelText: 'Category'),

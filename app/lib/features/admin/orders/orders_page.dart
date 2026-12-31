@@ -60,68 +60,67 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
 
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Orders', style: theme.textTheme.headlineSmall),
-              ),
-              IconButton(
-                tooltip: 'Refresh',
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(adminOrdersProvider),
-              ),
-              FilledButton.icon(
-                key: const Key('new-order'),
-                icon: const Icon(Icons.add),
-                label: const Text('New order'),
-                onPressed: () => context.go('/admin/orders/new'),
-              ),
-            ],
-          ),
-          if (all != null) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+      child: AdminDataTable<OrderSummary>(
+        minTableWidth: 960,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                ChoiceChip(
-                  key: const Key('status-all'),
-                  label: Text('All (${all.length})'),
-                  selected: _status == null,
-                  onSelected: (_) => setState(() => _status = null),
+                Expanded(
+                  child: Text('Orders', style: theme.textTheme.headlineSmall),
                 ),
-                for (final s in OrderStatus.values)
-                  ChoiceChip(
-                    key: Key('status-${s.dbValue}'),
-                    label: Text(
-                      '${s.label} (${all.where((o) => o.status == s).length})',
-                    ),
-                    selected: _status == s,
-                    onSelected: (_) => setState(() => _status = s),
-                  ),
+                IconButton(
+                  tooltip: 'Refresh',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(adminOrdersProvider),
+                ),
+                FilledButton.icon(
+                  key: const Key('new-order'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('New order'),
+                  onPressed: () => context.go('/admin/orders/new'),
+                ),
               ],
             ),
+            if (all != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    key: const Key('status-all'),
+                    label: Text('All (${all.length})'),
+                    selected: _status == null,
+                    onSelected: (_) => setState(() => _status = null),
+                  ),
+                  for (final s in OrderStatus.values)
+                    ChoiceChip(
+                      key: Key('status-${s.dbValue}'),
+                      label: Text(
+                        '${s.label} (${all.where((o) => o.status == s).length})',
+                      ),
+                      selected: _status == s,
+                      onSelected: (_) => setState(() => _status = s),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
           ],
-          const SizedBox(height: 8),
-          Expanded(
-            child: AdminDataTable<OrderSummary>(
-              columns: columns,
-              rows: shown,
-              isLoading: orders.isLoading && !orders.hasValue,
-              error: orders.hasError && !orders.hasValue ? orders.error : null,
-              onRetry: () => ref.invalidate(adminOrdersProvider),
-              emptyMessage: all != null && all.isNotEmpty
-                  ? 'No orders match this filter.'
-                  : 'No orders yet. Create one with New order.',
-              initialSortColumn: 2, // Created, newest first
-              initialSortAscending: false,
-              onRowTap: (o) => context.go('/admin/orders/${o.id}'),
-            ),
-          ),
-        ],
+        ),
+        columns: columns,
+        rows: shown,
+        isLoading: orders.isLoading && !orders.hasValue,
+        error: orders.hasError && !orders.hasValue ? orders.error : null,
+        onRetry: () => ref.invalidate(adminOrdersProvider),
+        emptyMessage: all != null && all.isNotEmpty
+            ? 'No orders match this filter.'
+            : 'No orders yet. Create one with New order.',
+        initialSortColumn: 2, // Created, newest first
+        initialSortAscending: false,
+        onRowTap: (o) => context.go('/admin/orders/${o.id}'),
       ),
     );
   }

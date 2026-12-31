@@ -53,7 +53,8 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
     final data = ref.watch(clientsProvider);
     return Material(
       type: MaterialType.transparency,
-      child: Padding(
+      // The whole page scrolls, so the keyboard cannot squeeze out the list.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,42 +88,48 @@ class _ClientsPageState extends ConsumerState<ClientsPage> {
               onChanged: (v) => setState(() => _query = v),
             ),
             const SizedBox(height: 8),
-            Expanded(
-              child: data.when(
-                loading: () => const LoadingView(),
-                error: (_, _) => ErrorView(
+            data.when(
+              loading: () => const SizedBox(height: 280, child: LoadingView()),
+              error: (_, _) => SizedBox(
+                height: 280,
+                child: ErrorView(
                   message: 'Could not load the clients.',
                   onRetry: () => ref.invalidate(clientsProvider),
                 ),
-                data: (all) {
-                  final shown = all.where((c) => c.matches(_query)).toList();
-                  if (shown.isEmpty) {
-                    return EmptyView(
+              ),
+              data: (all) {
+                final shown = all.where((c) => c.matches(_query)).toList();
+                if (shown.isEmpty) {
+                  return SizedBox(
+                    height: 280,
+                    child: EmptyView(
                       message: all.isEmpty
                           ? 'No saved clients yet.'
                           : 'No clients match.',
-                    );
-                  }
-                  return ListView.separated(
-                    itemCount: shown.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final c = shown[i];
-                      return ListTile(
-                        title: Text(c.name),
-                        subtitle: Text(clientSubtitle(c)),
-                        onTap: () =>
-                            context.go('/admin/quotations/new?client=${c.id}'),
-                        trailing: IconButton(
-                          tooltip: 'Delete ${c.name}',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _delete(c),
-                        ),
-                      );
-                    },
+                    ),
                   );
-                },
-              ),
+                }
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: shown.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final c = shown[i];
+                    return ListTile(
+                      title: Text(c.name),
+                      subtitle: Text(clientSubtitle(c)),
+                      onTap: () =>
+                          context.go('/admin/quotations/new?client=${c.id}'),
+                      trailing: IconButton(
+                        tooltip: 'Delete ${c.name}',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _delete(c),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ],
         ),

@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/media/file_picker.dart';
 import '../../../core/media/media_repository.dart';
-import '../../../core/media/media_url.dart';
 import '../../../shared/admin_image_picker.dart';
-import '../../../shared/app_network_image.dart';
+import '../../../shared/admin_photo.dart';
 import '../../../shared/state_views.dart';
 import '../../cms/cms_models.dart' show PortfolioStyle;
 import 'admin_cms_models.dart';
 import 'admin_cms_repository.dart';
+import '../widgets/admin_list_tile.dart';
 
 /// `/admin/cms/portfolio`: the projects shown on the public Portfolio page.
 class PortfolioAdminPage extends ConsumerStatefulWidget {
@@ -99,7 +99,6 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
   Widget build(BuildContext context) {
     final projects = ref.watch(adminProjectsProvider);
     final repo = ref.read(adminCmsRepositoryProvider);
-    final mediaUrl = ref.watch(mediaUrlProvider);
     final theme = Theme.of(context);
     return Material(
       type: MaterialType.transparency,
@@ -151,17 +150,16 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
                           final p = all[i];
                           return Card(
                             key: Key('project-${p.id}'),
-                            child: ListTile(
+                            child: AdminListTile(
                               leading: SizedBox(
                                 width: 64,
                                 child: p.imagePath == null
                                     ? const Icon(
                                         Icons.image_not_supported_outlined,
                                       )
-                                    : AppNetworkImage(
-                                        url: mediaUrl(p.imagePath!),
-                                        aspectRatio: 1,
-                                        semanticLabel: p.title,
+                                    : AdminPhoto(
+                                        path: p.imagePath!,
+                                        label: p.title,
                                       ),
                               ),
                               title: Text(p.title),
@@ -173,41 +171,38 @@ class _PortfolioAdminPageState extends ConsumerState<PortfolioAdminPage> {
                                   if (!p.isPublished) 'Hidden',
                                 ].join(' · '),
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Move up',
-                                    icon: const Icon(Icons.arrow_upward),
-                                    onPressed: _busy || i == 0
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveProject(all, i, -1),
-                                          ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Move down',
-                                    icon: const Icon(Icons.arrow_downward),
-                                    onPressed: _busy || i == all.length - 1
-                                        ? null
-                                        : () => _run(
-                                            () => repo.moveProject(all, i, 1),
-                                          ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Edit',
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _edit(all, existing: p),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete',
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: _busy ? null : () => _delete(p),
-                                  ),
-                                ],
-                              ),
+                              actions: [
+                                IconButton(
+                                  tooltip: 'Move up',
+                                  icon: const Icon(Icons.arrow_upward),
+                                  onPressed: _busy || i == 0
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveProject(all, i, -1),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Move down',
+                                  icon: const Icon(Icons.arrow_downward),
+                                  onPressed: _busy || i == all.length - 1
+                                      ? null
+                                      : () => _run(
+                                          () => repo.moveProject(all, i, 1),
+                                        ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Edit',
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _edit(all, existing: p),
+                                ),
+                                IconButton(
+                                  tooltip: 'Delete',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: _busy ? null : () => _delete(p),
+                                ),
+                              ],
                             ),
                           );
                         },
@@ -265,7 +260,6 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaUrl = ref.watch(mediaUrlProvider);
     return AlertDialog(
       title: Text(widget.existing == null ? 'Add project' : 'Edit project'),
       content: SizedBox(
@@ -278,21 +272,21 @@ class _ProjectDialogState extends ConsumerState<_ProjectDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_image != null)
-                  SizedBox(
-                    height: 140,
-                    child: AppNetworkImage(
-                      key: const Key('project-image'),
-                      url: mediaUrl(_image!),
-                      aspectRatio: 16 / 9,
-                      semanticLabel: 'Project photo',
-                    ),
+                  AdminPhoto(
+                    key: const Key('project-image'),
+                    path: _image!,
+                    aspectRatio: 16 / 9,
+                    label: 'Project photo',
                   ),
-                Row(
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
                   children: [
                     AdminImagePicker(
                       bucket: MediaBucket.publicMedia,
                       folder: 'portfolio',
                       label: _image == null ? 'Upload photo' : 'Replace photo',
+                      uploadedNote: 'Uploaded. Press Save to keep it.',
                       picker: widget.picker,
                       onUploaded: (up) => setState(() => _image = up.path),
                     ),

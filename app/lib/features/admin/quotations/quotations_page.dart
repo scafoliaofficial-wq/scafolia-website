@@ -34,121 +34,124 @@ class _QuotationsPageState extends ConsumerState<QuotationsPage> {
 
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Quotations', style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilledButton.icon(
-                key: const Key('new-quotation'),
-                icon: const Icon(Icons.add),
-                label: const Text('New quotation'),
-                onPressed: () => context.go('/admin/quotations/new'),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.people_outline),
-                label: const Text('Clients'),
-                onPressed: () => context.go('/admin/quotations/clients'),
-              ),
-              OutlinedButton.icon(
-                key: const Key('quotation-settings'),
-                icon: const Icon(Icons.tune),
-                label: const Text('Address and terms'),
-                onPressed: () => showQuotationSettings(context, ref),
-              ),
-              IconButton(
-                tooltip: 'Refresh',
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(quotationsProvider),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('quotation-search'),
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              labelText: 'Search by client, phone, subject or number',
+      child: AdminDataTable<QuotationSummary>(
+        minTableWidth: 960,
+        cardTitleColumn: 1,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Quotations',
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-            onChanged: (v) => setState(() => _query = v),
-          ),
-          if (all != null) ...[
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ChoiceChip(
-                  label: Text('All (${all.length})'),
-                  selected: _status == null,
-                  onSelected: (_) => setState(() => _status = null),
+                FilledButton.icon(
+                  key: const Key('new-quotation'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('New quotation'),
+                  onPressed: () => context.go('/admin/quotations/new'),
                 ),
-                for (final s in QuotationStatus.values)
-                  ChoiceChip(
-                    key: Key('filter-${s.dbValue}'),
-                    label: Text(
-                      '${s.label} (${all.where((q) => q.status == s).length})',
-                    ),
-                    selected: _status == s,
-                    onSelected: (_) => setState(() => _status = s),
-                  ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.people_outline),
+                  label: const Text('Clients'),
+                  onPressed: () => context.go('/admin/quotations/clients'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('quotation-settings'),
+                  icon: const Icon(Icons.tune),
+                  label: const Text('Address and terms'),
+                  onPressed: () => showQuotationSettings(context, ref),
+                ),
+                IconButton(
+                  tooltip: 'Refresh',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(quotationsProvider),
+                ),
               ],
             ),
-          ],
-          const SizedBox(height: 8),
-          Expanded(
-            child: AdminDataTable<QuotationSummary>(
-              columns: [
-                AdminColumn(
-                  label: 'No.',
-                  sortValue: (q) => q.number,
-                  cell: (q) => Text(quoteNumber(q.number)),
-                ),
-                AdminColumn(
-                  label: 'Client',
-                  sortValue: (q) => q.clientName.toLowerCase(),
-                  cell: (q) => Text(q.clientName),
-                ),
-                AdminColumn(
-                  label: 'Total',
-                  numeric: true,
-                  sortValue: (q) => q.total,
-                  cell: (q) => Text(formatInr(q.total)),
-                ),
-                AdminColumn(
-                  label: 'Status',
-                  sortValue: (q) => q.status.index,
-                  cell: (q) => Chip(
-                    label: Text(q.status.label),
-                    visualDensity: VisualDensity.compact,
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('quotation-search'),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                labelText: 'Search by client, phone, subject or number',
+              ),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+            if (all != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: Text('All (${all.length})'),
+                    selected: _status == null,
+                    onSelected: (_) => setState(() => _status = null),
                   ),
-                ),
-                AdminColumn(
-                  label: 'Date',
-                  sortValue: (q) => q.date,
-                  cell: (q) => Text(date.format(q.date)),
-                ),
-                AdminColumn(label: 'Phone', cell: (q) => Text(q.clientPhone)),
-                AdminColumn(label: 'Subject', cell: (q) => Text(q.subject)),
-              ],
-              rows: shown,
-              isLoading: data.isLoading && !data.hasValue,
-              error: data.hasError && !data.hasValue ? data.error : null,
-              onRetry: () => ref.invalidate(quotationsProvider),
-              emptyMessage: all != null && all.isNotEmpty
-                  ? 'No quotations match.'
-                  : 'No quotations yet. Make one with New quotation.',
-              initialSortColumn: 0, // highest number first
-              initialSortAscending: false,
-              onRowTap: (q) => context.go('/admin/quotations/${q.id}'),
+                  for (final s in QuotationStatus.values)
+                    ChoiceChip(
+                      key: Key('filter-${s.dbValue}'),
+                      label: Text(
+                        '${s.label} (${all.where((q) => q.status == s).length})',
+                      ),
+                      selected: _status == s,
+                      onSelected: (_) => setState(() => _status = s),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+          ],
+        ),
+        columns: [
+          AdminColumn(
+            label: 'No.',
+            sortValue: (q) => q.number,
+            cell: (q) => Text(quoteNumber(q.number)),
+          ),
+          AdminColumn(
+            label: 'Client',
+            sortValue: (q) => q.clientName.toLowerCase(),
+            cell: (q) => Text(q.clientName),
+          ),
+          AdminColumn(
+            label: 'Total',
+            numeric: true,
+            sortValue: (q) => q.total,
+            cell: (q) => Text(formatInr(q.total)),
+          ),
+          AdminColumn(
+            label: 'Status',
+            sortValue: (q) => q.status.index,
+            cell: (q) => Chip(
+              label: Text(q.status.label),
+              visualDensity: VisualDensity.compact,
             ),
           ),
+          AdminColumn(
+            label: 'Date',
+            sortValue: (q) => q.date,
+            cell: (q) => Text(date.format(q.date)),
+          ),
+          AdminColumn(label: 'Phone', cell: (q) => Text(q.clientPhone)),
+          AdminColumn(label: 'Subject', cell: (q) => Text(q.subject)),
         ],
+        rows: shown,
+        isLoading: data.isLoading && !data.hasValue,
+        error: data.hasError && !data.hasValue ? data.error : null,
+        onRetry: () => ref.invalidate(quotationsProvider),
+        emptyMessage: all != null && all.isNotEmpty
+            ? 'No quotations match.'
+            : 'No quotations yet. Make one with New quotation.',
+        initialSortColumn: 0, // highest number first
+        initialSortAscending: false,
+        onRowTap: (q) => context.go('/admin/quotations/${q.id}'),
       ),
     );
   }
