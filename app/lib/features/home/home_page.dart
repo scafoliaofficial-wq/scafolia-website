@@ -734,34 +734,21 @@ class _Transformations extends ConsumerWidget {
   }
 }
 
-/// A few photos from the gallery; tapping one opens it full screen.
+/// The first photos of the gallery; tapping one opens it full screen.
 class _FromOurTanks extends ConsumerWidget {
   const _FromOurTanks();
 
-  /// Shown first, while they are still in the gallery.
-  static const _names = [
-    'blue-rams',
-    'vertical-vivarium',
-    'tetras-red-stems',
-    'bucephalandra-wood',
-    'red-shrimp',
-    'discus-portrait',
-    'pink-stems',
-    'rainbowfish-serpae',
-  ];
+  /// How many photos the home page shows.
+  static const _count = 8;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(galleryProvider).value ?? const <GalleryItem>[];
-    if (all.isEmpty) return const SizedBox.shrink();
-    final chosen = [
-      for (final n in _names)
-        ...all.where((g) => g.image == 'brand/gallery/$n.webp').take(1),
-    ];
-    final items = [
-      ...chosen,
-      ...all.where((g) => !chosen.contains(g)),
-    ].take(_names.length).toList();
+    // Already in the order saved in the admin; the rows below keep it, filling
+    // each one from left to right.
+    final items = (ref.watch(galleryProvider).value ?? const <GalleryItem>[])
+        .take(_count)
+        .toList();
+    if (items.isEmpty) return const SizedBox.shrink();
     final columns = context.isMobile ? 2 : 4;
     final gap = context.isMobile ? 10.0 : 16.0;
     return _Band(
@@ -784,6 +771,7 @@ class _FromOurTanks extends ConsumerWidget {
                 for (var i = r; i < r + columns; i++) ...[
                   if (i > r) SizedBox(width: gap),
                   Expanded(
+                    key: i < items.length ? ValueKey(items[i].name) : null,
                     child: i < items.length
                         ? GalleryTile(items: items, index: i, ratio: 1)
                         : const SizedBox.shrink(),
