@@ -91,7 +91,9 @@ void main() {
         },
       ],
     );
-    await tester.binding.setSurfaceSize(const Size(360, 1400));
+    // Wider than most phones: the test font is about twice as wide as the
+    // real one, and a price that does not fit goes below its size.
+    await tester.binding.setSurfaceSize(const Size(480, 1400));
     await tester.pumpAndSettle();
     var last = 0.0;
     for (final (size, price) in [
