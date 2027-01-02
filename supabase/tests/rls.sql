@@ -18,6 +18,15 @@ values
 insert into public.client_inquiries (id, name, phone, status)
 values ('dddddddd-0000-0000-0000-000000000001', 'Existing Lead', '+919999999999', 'new');
 
+-- one campaign that runs today, and three that visitors must not see
+insert into public.campaigns
+  (id, slug, name, title, button, image_path, starts_on, ends_on, is_published)
+select ('eeeeeeee-0000-0000-0000-00000000000' || v.n)::uuid, 'rls-campaign-' || v.n,
+  'RLS', 'RLS', 'Go', 'brand/gallery/night-garden.webp', v.d + v.a, v.d + v.b, v.p
+from (select x.*, (now() at time zone 'Asia/Kolkata')::date as d
+      from (values (1, 0, 0, true), (2, 0, 9, false), (3, 1, 9, true), (4, -9, -1, true))
+        as x(n, a, b, p)) v;
+
 -- ================= ANON =================
 set local role anon;
 
@@ -70,6 +79,17 @@ begin
   begin update public.home_hero set wide_image = null;
   exception when insufficient_privilege then denied := true; end;
   assert denied, 'anon must NOT change the home hero';
+
+  -- campaigns: visitors see only published ones that are running today
+  select count(*) into n from public.campaigns where slug like 'rls-campaign-%';
+  assert n = 1, format('anon should see exactly 1 running campaign, saw %s', n);
+  denied := false;
+  begin update public.campaigns set title = 'hacked';
+  exception when insufficient_privilege then denied := true; end;
+  assert denied, 'anon must NOT change campaigns';
+  insert into public.client_inquiries (name, phone, source, campaign_id)
+  values ('RLS Campaign Lead', '+919888877777', 'campaign',
+          'eeeeeeee-0000-0000-0000-000000000001');
 
   -- gallery: visitors read it, never change it
   select count(*) into n from public.gallery_items;
@@ -528,6 +548,16 @@ begin
     select count(*) into n from public.quotations where id in (qid, q2);
     assert n = 2, 'quotations survive deleting their items and client';
   end;
+
+  -- campaigns: the admin sees all of them, and leads outlive a deleted one
+  select count(*) into n from public.campaigns where slug like 'rls-campaign-%';
+  assert n = 4, 'admin must see every campaign';
+  delete from public.campaigns where slug like 'rls-campaign-%';
+  get diagnostics n = row_count;
+  assert n = 4, 'admin can delete campaigns';
+  select count(*) into n from public.client_inquiries
+    where name = 'RLS Campaign Lead' and campaign_id is null;
+  assert n = 1, 'a campaign lead must survive deleting the campaign';
 
   -- admin can moderate reviews
   update public.reviews set status = 'approved' where id = 'cccccccc-0000-0000-0000-000000000002';

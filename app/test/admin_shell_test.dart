@@ -56,7 +56,8 @@ void main() {
       expect(adminIndexFor('/admin'), 0);
       expect(adminIndexFor('/admin/inventory'), 1);
       expect(adminIndexFor('/admin/quotations/7/edit'), 4);
-      expect(adminIndexFor('/admin/cms'), 6);
+      expect(adminIndexFor('/admin/campaigns/new'), 6);
+      expect(adminIndexFor('/admin/cms'), 7);
     });
     test('nested pages belong to their section; Dashboard is exact only', () {
       expect(adminIndexFor('/admin/leads/123'), 2);

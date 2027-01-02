@@ -6,6 +6,8 @@ import '../../core/router.dart' show safeAdminRedirect;
 import 'admin_login_page.dart';
 import 'admin_shell.dart';
 import 'analytics/forecast_page.dart';
+import 'campaigns/campaign_editor_page.dart';
+import 'campaigns/campaigns_admin_page.dart';
 import 'cms/about_admin_page.dart';
 import 'cms/amc_admin_page.dart';
 import 'cms/cms_home_page.dart';
@@ -92,6 +94,12 @@ Widget buildAdminScreen(AdminScreen screen, GoRouterState state) {
       );
     case AdminScreen.reviews:
       return const AdminReviewsPage();
+    case AdminScreen.campaigns:
+      return const CampaignsAdminPage();
+    case AdminScreen.campaignNew:
+      return const CampaignEditorPage();
+    case AdminScreen.campaignEdit:
+      return CampaignEditorPage(id: state.pathParameters['id']);
     case AdminScreen.cms:
       return const CmsHomePage();
     case AdminScreen.cmsAbout:

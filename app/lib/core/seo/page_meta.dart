@@ -86,6 +86,7 @@ PageMeta metaForPath(String path) {
       );
     }
   }
+  if (p.startsWith('/offers/')) return PageMeta(title: tx('seo.offer.title'));
   if (p.startsWith('/catalog/')) return PageMeta(title: tx('seo.item.title'));
   return PageMeta(title: tx('seo.not_found'), noindex: true);
 }

@@ -13,6 +13,9 @@ import '../../shared/motion.dart';
 import '../../shared/sample_label.dart';
 import '../../shared/site_video.dart';
 import '../../shared/smooth_scroll.dart';
+import '../campaigns/campaign.dart';
+import '../campaigns/campaign_providers.dart';
+import '../campaigns/campaign_sections.dart';
 import '../catalog/catalog_models.dart';
 import '../catalog/catalog_providers.dart';
 import '../catalog/catalog_repository.dart';
@@ -20,6 +23,7 @@ import '../catalog/widgets/item_card.dart';
 import '../cms/amc_page.dart' show amcEnquiryPath;
 import '../cms/cms_models.dart';
 import '../cms/cms_repository.dart';
+import '../cms/home_hero.dart';
 import '../cms/plan_price.dart';
 import '../cms/transformations_section.dart';
 import '../gallery/gallery_models.dart';
@@ -84,6 +88,7 @@ class HomePage extends ConsumerWidget {
     const sections = [
       _Hero(),
       _Offerings(),
+      CampaignBand(),
       _SelectedWork(),
       _Transformations(),
       _FromOurTanks(),
@@ -169,11 +174,35 @@ class _HeroState extends ConsumerState<_Hero>
     duration: const Duration(milliseconds: 1900),
   );
   Timer? _start;
+  Timer? _giveUp;
+  ProviderSubscription<AsyncValue<List<Campaign>>>? _waiting;
+
+  /// The campaign that fills the hero, or null for the usual words. Settled
+  /// once, before the words rise in, so they never change under the reader.
+  Campaign? _campaign;
+  bool _settled = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_c.isAnimating || _c.isCompleted || _start != null) return;
+    if (_waiting != null) return;
+    _waiting = ref.listenManual(campaignsProvider, (_, next) {
+      if (!next.isLoading) _settle();
+    }, fireImmediately: true);
+    // On a slow connection the usual words do not wait for long.
+    if (!_settled) _giveUp = Timer(const Duration(milliseconds: 1200), _settle);
+  }
+
+  void _settle() {
+    if (_settled || !mounted) return;
+    _giveUp?.cancel();
+    setState(() {
+      _settled = true;
+      _campaign = ref
+          .read(liveCampaignsProvider)
+          .where((c) => c.showHero)
+          .firstOrNull;
+    });
     if (reduceMotion(context)) {
       _c.value = 1;
     } else {
@@ -187,6 +216,8 @@ class _HeroState extends ConsumerState<_Hero>
   @override
   void dispose() {
     _start?.cancel();
+    _giveUp?.cancel();
+    _waiting?.close();
     _c.dispose();
     super.dispose();
   }
@@ -201,13 +232,23 @@ class _HeroState extends ConsumerState<_Hero>
     final t = Theme.of(context).textTheme;
     final hero = ref.watch(homeHeroProvider).value;
     final mobile = context.isMobile;
+    final campaign = _campaign;
+    final media = !_settled
+        ? null
+        : campaign != null
+        ? HeroMedia(image: campaign.imagePath)
+        : hero?.mediaFor(phone: mobile);
+    // Phones: the hanging tag needs the right edge to itself.
+    final tagRoom = mobile && ref.watch(tagCampaignProvider) != null
+        ? 92.0
+        : 0.0;
     final screen = MediaQuery.sizeOf(context);
     // Most of the first screen, leaving a hint of the next section.
     final height = mobile
         ? math.max(520.0, screen.height * 0.82)
         : math.min(math.max(560.0, screen.height * 0.86), 860.0);
 
-    final media = _seg(0, 1);
+    final zoom = _seg(0, 1);
     final eyebrow = _seg(0.18, 0.55);
     final line = _seg(0.24, 0.66);
     final copy = _seg(0.42, 0.8);
@@ -242,29 +283,32 @@ class _HeroState extends ConsumerState<_Hero>
           const Positioned.fill(child: ColoredBox(color: _ink)),
           Positioned.fill(
             child: AnimatedBuilder(
-              animation: media,
+              animation: zoom,
               builder: (context, child) =>
-                  Transform.scale(scale: 1.1 - 0.1 * media.value, child: child),
+                  Transform.scale(scale: 1.1 - 0.1 * zoom.value, child: child),
               // Null while loading: brand black, not a flash of the wrong photo.
-              child: hero == null
+              child: media == null
                   ? const SizedBox.expand()
-                  : HeroMediaView(
-                      media: hero.mediaFor(phone: mobile),
-                      phone: mobile,
-                    ),
+                  : HeroMediaView(media: media, phone: mobile),
             ),
           ),
           Positioned.fill(child: HeroShade(phone: mobile)),
           const Positioned.fill(child: Bubbles()),
           ResponsiveContainer(
             child: Padding(
-              padding: EdgeInsets.only(top: 32, bottom: mobile ? 32 : 72),
+              padding: EdgeInsets.only(
+                top: 32,
+                bottom: mobile ? 32 : 72,
+                right: tagRoom,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  rise(eyebrow, Eyebrow(tx('home.hero.eyebrow'))),
-                  const SizedBox(height: 16),
+                  if (campaign == null) ...[
+                    rise(eyebrow, Eyebrow(tx('home.hero.eyebrow'))),
+                    const SizedBox(height: 16),
+                  ],
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 820),
                     // The headline rises inside a clip: a masked line reveal.
@@ -278,7 +322,10 @@ class _HeroState extends ConsumerState<_Hero>
                         // On wide screens, break where the phrase breathes
                         // instead of leaving "peace." alone on a line.
                         child: Text(
-                          !mobile && siteText.isOriginal('home.hero.title')
+                          campaign != null
+                              ? campaign.title
+                              : !mobile &&
+                                    siteText.isOriginal('home.hero.title')
                               ? tx('home.hero.title')
                                     .replaceFirst(' that', '\nthat')
                               : tx('home.hero.title'),
@@ -293,7 +340,7 @@ class _HeroState extends ConsumerState<_Hero>
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 540),
                       child: Text(
-                        tx('home.hero.subtitle'),
+                        campaign?.body ?? tx('home.hero.subtitle'),
                         style: (mobile ? t.bodyLarge : t.titleMedium)?.copyWith(
                           color: Colors.white.withValues(alpha: 0.86),
                           height: 1.55,
@@ -310,9 +357,12 @@ class _HeroState extends ConsumerState<_Hero>
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         PrimaryButton(
-                          label: primaryCtaLabel,
+                          label: campaign?.button ?? primaryCtaLabel,
                           onPressed: () => context.go(
-                            contactPath(ServiceCategory.customAquascapeBuild),
+                            campaign?.path ??
+                                contactPath(
+                                  ServiceCategory.customAquascapeBuild,
+                                ),
                           ),
                         ),
                         ArrowLink(

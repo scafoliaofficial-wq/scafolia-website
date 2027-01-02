@@ -2,6 +2,8 @@ import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/campaigns/campaign_sections.dart';
+import '../features/campaigns/campaign_slot.dart';
 import '../features/theme/build_theme.dart';
 import '../features/whatsapp/whatsapp_fab.dart';
 import '../features/leads/callback_sheet.dart';
@@ -165,9 +167,19 @@ class PublicShell extends StatelessWidget {
         child: VisitorPrompt(
           location: location,
           popups: popups,
-          child: fitsLinks
-              ? _DesktopFrame(location, child)
-              : _MobileFrame(location, child),
+          // Always a column, so a strip that appears or closes does not
+          // rebuild the page below it.
+          child: Column(
+            children: [
+              if (location == '/') const CampaignStrip(),
+              Expanded(
+                key: const ValueKey('frame'),
+                child: fitsLinks
+                    ? _DesktopFrame(location, child)
+                    : _MobileFrame(location, child),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -224,6 +236,10 @@ class _FocusFromTopState extends State<_FocusFromTop> {
   );
 }
 
+/// The chat button, with the campaign's hanging tag above it.
+Widget _corner(String location) =>
+    CampaignSlot(location: location, chat: const WhatsAppFab());
+
 class _DesktopFrame extends StatelessWidget {
   const _DesktopFrame(this.location, this.child);
   final String location;
@@ -260,7 +276,7 @@ class _DesktopFrame extends StatelessWidget {
           ),
         ),
         body: _focusOrderBody(2, child),
-        floatingActionButton: _focusOrderBody(3, const WhatsAppFab()),
+        floatingActionButton: _focusOrderBody(3, _corner(location)),
       ),
     );
   }
@@ -329,7 +345,7 @@ class _MobileFrame extends StatelessWidget {
           ),
         ),
         body: _focusOrderBody(2, child),
-        floatingActionButton: _focusOrderBody(3, const WhatsAppFab()),
+        floatingActionButton: _focusOrderBody(3, _corner(location)),
       ),
     );
   }

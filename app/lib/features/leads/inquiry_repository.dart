@@ -57,6 +57,7 @@ class InquiryRepository {
       if (request.preferredSlot != null)
         'preferred_slot': request.preferredSlot!.dbValue,
       'source': request.source.name,
+      'campaign_id': ?request.campaignId,
     };
 
     try {
