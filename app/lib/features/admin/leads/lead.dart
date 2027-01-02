@@ -26,6 +26,7 @@ enum LeadSource {
   inquiry('inquiry', 'Inquiry'),
   callback('callback', 'Callback'),
   visitor('visitor', 'Visitor'),
+  campaign('campaign', 'Campaign'),
   order('order', 'Cart order');
 
   const LeadSource(this.dbValue, this.label);

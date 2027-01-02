@@ -24,6 +24,11 @@ const adminDestinations = <NavDestination>[
   ),
   NavDestination.fixed('Reviews', '/admin/reviews', Icons.star_outline),
   NavDestination.fixed(
+    'Campaigns',
+    '/admin/campaigns',
+    Icons.campaign_outlined,
+  ),
+  NavDestination.fixed(
     'Website change',
     '/admin/cms',
     Icons.edit_note_outlined,

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supabase_client.dart';
+import '../campaigns/campaign.dart';
 import '../gallery/gallery_items.dart';
 import '../gallery/gallery_models.dart';
 import 'cms_models.dart';
@@ -56,6 +57,17 @@ class CmsRepository {
       return rows.map(GalleryItem.fromRow).toList();
     } catch (_) {
       return galleryItems;
+    }
+  }
+
+  /// Campaigns in the admin's order. None when they cannot be loaded, so a
+  /// failure never gets in the way of the rest of the site.
+  Future<List<Campaign>> campaigns() async {
+    try {
+      final rows = await _fetch('campaigns', publishedOnly: true);
+      return rows.map(Campaign.fromRow).toList();
+    } catch (_) {
+      return const [];
     }
   }
 

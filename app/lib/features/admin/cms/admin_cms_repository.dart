@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase_client.dart';
+import '../../campaigns/campaign.dart';
+import '../../campaigns/campaign_providers.dart' show campaignsProvider;
 import '../../cms/cms_repository.dart'
     show
         amcTiersProvider,
@@ -41,6 +43,7 @@ class AdminCmsRepository {
     this.upsertHomeVideo,
     this.fetchHomeHero,
     this.upsertHomeHero,
+    this.countCampaignLeads,
   });
 
   /// Rows of [table] ordered by `sort_order`.
@@ -58,6 +61,7 @@ class AdminCmsRepository {
   final Future<void> Function(Map<String, dynamic> row)? upsertHomeVideo;
   final Future<Map<String, dynamic>?> Function()? fetchHomeHero;
   final Future<void> Function(Map<String, dynamic> row)? upsertHomeHero;
+  final Future<int> Function(String campaignId)? countCampaignLeads;
 
   Future<T> _guard<T>(Future<T> Function() f) async {
     try {
@@ -350,6 +354,31 @@ class AdminCmsRepository {
 
   Future<void> moveGalleryItem(List<GalleryItem> all, int from, int to) =>
       _move('gallery_items', all, from, to, (g) => g.name, (g) => g.sortOrder);
+
+  // ---- campaigns ----
+  Future<List<Campaign>> campaigns() async =>
+      (await _guard(() => fetchRows!('campaigns')))
+          .map(Campaign.fromRow)
+          .toList();
+
+  Future<void> addCampaign(Campaign c, {required int sortOrder}) =>
+      _insert('campaigns', {...c.toRow(), 'sort_order': sortOrder});
+
+  Future<void> updateCampaign(String id, Campaign c) =>
+      _update('campaigns', id, c.toRow());
+
+  Future<void> deleteCampaign(String id) => _delete('campaigns', id);
+
+  Future<void> moveCampaign(List<Campaign> all, int from, int to) =>
+      _move('campaigns', all, from, to, (c) => c.id, (c) => c.sortOrder);
+
+  /// How many leads came from each campaign, by campaign id.
+  Future<Map<String, int>> campaignLeads(List<Campaign> all) async {
+    final counts = await Future.wait([
+      for (final c in all) countCampaignLeads!(c.id),
+    ]);
+    return {for (final (i, c) in all.indexed) c.id: counts[i]};
+  }
 }
 
 final adminCmsRepositoryProvider = Provider<AdminCmsRepository>((ref) {
@@ -394,6 +423,8 @@ final adminCmsRepositoryProvider = Provider<AdminCmsRepository>((ref) {
     upsertHomeHero: (row) async {
       await client.from('home_hero').upsert(row);
     },
+    countCampaignLeads: (id) =>
+        client.from('client_inquiries').count().eq('campaign_id', id),
   );
 });
 
@@ -432,6 +463,17 @@ final adminGalleryProvider = FutureProvider<List<GalleryItem>>(
   (ref) => ref.watch(adminCmsRepositoryProvider).gallery(),
 );
 
+final adminCampaignsProvider = FutureProvider<List<Campaign>>(
+  (ref) => ref.watch(adminCmsRepositoryProvider).campaigns(),
+);
+
+/// Fresh each time the campaigns page opens. The page works without it.
+final campaignLeadCountsProvider = FutureProvider.autoDispose<Map<String, int>>(
+  (ref) async => ref
+      .watch(adminCmsRepositoryProvider)
+      .campaignLeads(await ref.watch(adminCampaignsProvider.future)),
+);
+
 /// Waits until [provider] has loaded again after a change. Until then the page
 /// shows the old rows, and moving one of those would save outdated positions.
 Future<void> waitForReload<T>(WidgetRef ref, FutureProvider<T> provider) async {
@@ -454,6 +496,9 @@ void refreshPublicTiers(WidgetRef ref) => ref.invalidate(amcTiersProvider);
 /// Reload the public before/after section after an admin change.
 void refreshPublicTransformations(WidgetRef ref) =>
     ref.invalidate(transformationsProvider);
+
+/// Reload the campaigns on the public site after an admin change.
+void refreshPublicCampaigns(WidgetRef ref) => ref.invalidate(campaignsProvider);
 
 /// Reload the public gallery after an admin change.
 void refreshPublicGallery(WidgetRef ref) => ref.invalidate(galleryProvider);

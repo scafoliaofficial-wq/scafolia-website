@@ -33,8 +33,9 @@ enum PreferredSlot {
 }
 
 /// Where the lead came from. (Older `order` leads came from the cart the site used to have.)
-/// `visitor` is the form that opens by itself after a while.
-enum InquirySource { inquiry, callback, visitor }
+/// `visitor` is the form that opens by itself after a while, `campaign` the one
+/// on a campaign's page.
+enum InquirySource { inquiry, callback, visitor, campaign }
 
 /// What the visitor typed into an inquiry or callback form.
 class InquiryRequest {
@@ -46,6 +47,7 @@ class InquiryRequest {
     this.message,
     this.preferredSlot,
     this.source = InquirySource.inquiry,
+    this.campaignId,
     this.honeypot = '',
   });
 
@@ -56,6 +58,9 @@ class InquiryRequest {
   final String? message;
   final PreferredSlot? preferredSlot;
   final InquirySource source;
+
+  /// The campaign whose page the form was on.
+  final String? campaignId;
 
   /// Value of the hidden decoy field. People never see it so it stays empty;
   /// simple bots fill every field.

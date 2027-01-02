@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/admin/admin_guard.dart';
 import '../features/admin/admin_screens.dart' deferred as admin;
+import '../features/campaigns/campaign_page.dart';
 import '../features/catalog/catalog_page.dart';
 import '../features/home/home_page.dart';
 import '../features/cms/about_page.dart';
@@ -87,6 +88,13 @@ List<RouteBase> _routes(PopupWatcher popups) => [
       GoRoute(
         path: '/gallery',
         builder: (context, state) => const GalleryPage(),
+      ),
+      GoRoute(
+        path: '/offers/:slug',
+        builder: (context, state) => CampaignPage(
+          key: ValueKey(state.pathParameters['slug']),
+          slug: state.pathParameters['slug']!,
+        ),
       ),
       GoRoute(path: '/amc', builder: (context, state) => const AmcPage()),
       GoRoute(path: '/about', builder: (context, state) => const AboutPage()),
@@ -209,6 +217,21 @@ List<RouteBase> _routes(PopupWatcher popups) => [
       GoRoute(
         path: '/admin/reviews',
         builder: (context, state) => _admin(AdminScreen.reviews, state),
+      ),
+      GoRoute(
+        path: '/admin/campaigns',
+        builder: (context, state) => _admin(AdminScreen.campaigns, state),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (context, state) => _admin(AdminScreen.campaignNew, state),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) =>
+                _admin(AdminScreen.campaignEdit, state),
+          ),
+        ],
       ),
       GoRoute(
         path: '/admin/cms',
